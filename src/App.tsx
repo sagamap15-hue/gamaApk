@@ -1,0 +1,917 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Search,
+  ShieldCheck,
+  Zap,
+  GraduationCap,
+  HeartHandshake,
+  ShoppingBag,
+  ArrowRight,
+  Instagram,
+  Heart,
+  Sparkles,
+  CheckCircle2,
+  X,
+} from "lucide-react";
+import {
+  CATEGORIES,
+  HIGHLIGHT_APPS,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  PRODUCTS,
+  TWITTER_HANDLE,
+  TWITTER_URL,
+  formatRupiah,
+} from "./data/products.js";
+import { CartItem, Product } from "./types/cart";
+import { FloatingDecor } from "./components/FloatingDecor";
+import { Navbar } from "./components/Navbar";
+import { Hero } from "./components/Hero";
+import { ProductCard } from "./components/ProductCard";
+import { CartDrawer } from "./components/CartDrawer";
+import { Footer } from "./components/Footer";
+import { BrandIcon, CuteFlower, CuteRibbon, CuteStar } from "./components/BrandIcons";
+
+const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
+
+// 4 Gambar Sule yang dikirim user (1 di Hero.tsx, 3 lagi di section bawah)
+const SULE_EUY_IMAGE =
+  "/assets/aistudio/temp_image_C9712C8F-9D4D-4579-8EC7-20CB93C3900F_5ddb919e.jpeg";
+const SULE_JOSJIS_IMAGE =
+  "/assets/aistudio/temp_image_93B61704-3D0C-4CF5-B6C6-DB8DDBC69EF6_de971ee2.jpeg";
+const SULE_PRIKITIW_IMAGE =
+  "/assets/aistudio/temp_image_06E0E82C-CE65-4478-BB8C-B9B3EDC94F32_df40ad2d.jpeg";
+
+// Screenshot IG & Twitter/X
+const INSTAGRAM_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9350_edd82e73.png";
+const TWITTER_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9351_d83cf141.png";
+
+const WHY_US = [
+  {
+    title: "Harga Pelajar",
+    desc: "Mulai 4 ribuan aja udah bisa dapet akun pro. Ramah banget buat anak sekolah sama kuliahan.",
+    icon: GraduationCap,
+    bg: "#FFE4EF",
+    color: "#D62865",
+  },
+  {
+    title: "Full Garansi",
+    desc: "Kalo tiba-tiba ke-logout atau kena hold, chat aja ya! Pasti aku bantu beresin sesuai durasi.",
+    icon: ShieldCheck,
+    bg: "#DFF5E8",
+    color: "#184E32",
+  },
+  {
+    title: "Sat-set Cepet",
+    desc: "Open tiap hari kok! Habis transfer langsung diproses, gak pake nunggu lama-lama.",
+    icon: Zap,
+    bg: "#FFF3D4",
+    color: "#9A6700",
+  },
+  {
+    title: "Trusted Since 2023",
+    desc: "Udah jalan dari 2023, banyak yang repeat order & buktinya numpuk di IG sama Twitter.",
+    icon: HeartHandshake,
+    bg: "#E6F2FC",
+    color: "#1B4D7A",
+  },
+];
+
+const ORDER_STEPS = [
+  {
+    step: "01",
+    title: "Pilih paket",
+    desc: "Scroll pricelist di atas, terus pilih aplikasi & durasi yang paling pas buat kamu.",
+  },
+  {
+    step: "02",
+    title: "Masukin keranjang",
+    desc: "Klik tombol + Tambah. Mau gabung Netflix + Spotify + Canva sekaligus juga bisa banget.",
+  },
+  {
+    step: "03",
+    title: "Checkout ke WA",
+    desc: "Klik Checkout via WhatsApp, nanti rincian orderannya otomatis ketulis rapi di chat.",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    name: "Nabila R.",
+    role: "Mahasiswi · Langganan Canva & Viu",
+    quote:
+      "Udah langganan dari 2023 buat Canva Pro sama Viu, prosesnya sat-set banget terus kak Gama ramah pol!",
+  },
+  {
+    name: "Dimas P.",
+    role: "Anak SMA · Netflix & Spotify",
+    quote:
+      "Beneran harga pelajar, kemarin sempet ke-logout bentar langsung dibantu benerin gak pake ribet.",
+  },
+  {
+    name: "Kezia A.",
+    role: "Content Creator · CapCut & ChatGPT",
+    quote:
+      "Enak banget tinggal pilih paket di web, masukin keranjang, langsung ke WA. Gak perlu ngetik manual!",
+  },
+];
+
+export default function App() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("Semua");
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return [];
+  });
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartShakeKey, setCartShakeKey] = useState(0);
+  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const prefersReducedMotion = useReducedMotion();
+
+  const markError = (key: string) => {
+    setImgErrors((prev) => ({ ...prev, [key]: true }));
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [cartItems]);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return (PRODUCTS as Product[]).filter((product) => {
+      const matchesCategory =
+        activeCategory === "Semua" || product.category === activeCategory;
+      const matchesQuery =
+        !q ||
+        product.name.toLowerCase().includes(q) ||
+        product.subtitle.toLowerCase().includes(q) ||
+        product.category.toLowerCase().includes(q) ||
+        product.packages.some((pkg) => pkg.label.toLowerCase().includes(q));
+      return matchesCategory && matchesQuery;
+    });
+  }, [searchQuery, activeCategory]);
+
+  const handleAddToCart = (product: Product, packageId: string) => {
+    const pkg = product.packages.find((p) => p.id === packageId);
+    if (!pkg) return;
+
+    const itemKey = `${product.id}::${pkg.id}`;
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.key === itemKey);
+      if (existing) {
+        return prev.map((item) =>
+          item.key === itemKey
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          key: itemKey,
+          productId: product.id,
+          productName: product.name,
+          packageId: pkg.id,
+          packageLabel: pkg.label,
+          price: pkg.price,
+          iconKey: product.iconKey,
+          quantity: 1,
+        },
+      ];
+    });
+    setCartShakeKey((k) => k + 1);
+  };
+
+  const handleUpdateQuantity = (key: string, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) =>
+          item.key === key
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleRemoveItem = (key: string) => {
+    setCartItems((prev) => prev.filter((item) => item.key !== key));
+  };
+
+  const handleClearCart = () => {
+    setCartItems([]);
+  };
+
+  const handleHighlightClick = (appName: string, category: string) => {
+    setActiveCategory(category);
+    setSearchQuery(appName);
+    const el = document.getElementById("pricelist");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = cartItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
+  return (
+    <div className="bg-matcha-grid relative min-h-screen overflow-x-hidden bg-[#FFF9F7] text-[#184E32]">
+      {/* Floating Hearts & Flowers Background */}
+      <FloatingDecor />
+
+      {/* Sticky Top Navbar */}
+      <Navbar
+        cartCount={totalCount}
+        cartShakeKey={cartShakeKey}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
+
+      <main className="relative z-10">
+        {/* 1. Hero Section (includes Sule #1: "yes, and?") */}
+        <Hero />
+
+        {/* 2. Highlight Produk Strip */}
+        <section
+          aria-label="Highlight aplikasi populer"
+          className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8"
+        >
+          <div className="glass-card rounded-3xl border-2 border-[#95D5B2]/50 p-4 shadow-xs sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CuteStar className="h-5 w-5 shrink-0" color="#FF5C97" />
+                <h2 className="font-display text-sm font-bold text-[#184E32] sm:text-base">
+                  Aplikasi yang Paling Sering Dijajanin
+                </h2>
+              </div>
+              <span className="hidden text-xs font-medium text-[#184E32]/65 sm:inline">
+                Tap ikon buat langsung cari
+              </span>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-10 sm:gap-3">
+              {HIGHLIGHT_APPS.map((app) => (
+                <motion.button
+                  key={app.id}
+                  type="button"
+                  onClick={() => handleHighlightClick(app.name, app.category)}
+                  whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.04 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  className="group flex flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition-colors hover:bg-[#FFE4EF]/75 cursor-pointer"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white p-1.5 shadow-xs ring-1 ring-[#95D5B2]/60 sm:h-11 sm:w-11">
+                    <BrandIcon iconKey={app.iconKey} className="h-full w-full" />
+                  </div>
+                  <span className="w-full truncate text-[11px] font-semibold text-[#184E32]/85 group-hover:text-[#184E32]">
+                    {app.name}
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Pricelist Section (Core) */}
+        <section
+          id="pricelist"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
+        >
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#FF5C97] sm:text-sm">
+                <CuteFlower
+                  className="h-5 w-5 shrink-0"
+                  petalColor="#FF5C97"
+                  centerColor="#FDE68A"
+                />
+                <span>Pricelist Lengkap</span>
+                <span aria-hidden="true">·</span>
+                <span>Tinggal Pilih Paket</span>
+              </div>
+              <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                Mau Jajan App Apa Hari Ini?
+              </h2>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative w-full md:w-80">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#184E32]/55"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari aplikasi premium..."
+                aria-label="Cari aplikasi premium"
+                className="min-h-[44px] w-full rounded-3xl border-2 border-[#95D5B2]/65 bg-white/95 py-2.5 pr-10 pl-10 text-sm text-[#184E32] shadow-xs placeholder:text-[#184E32]/45 focus:border-[#FF5C97] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#184E32]/60 hover:bg-[#FFE4EF] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Category Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter kategori aplikasi"
+            className="mt-5 flex items-center gap-2 overflow-x-auto pb-1"
+          >
+            {CATEGORIES.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => setActiveCategory(category)}
+                  className={`min-h-[40px] rounded-2xl px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all sm:text-sm cursor-pointer ${
+                    isActive
+                      ? "bg-[#184E32] text-white shadow-sm"
+                      : "border border-[#95D5B2]/65 bg-white/85 text-[#184E32]/85 hover:bg-[#FFE4EF] hover:text-[#184E32]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+
+            {(searchQuery || activeCategory !== "Semua") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveCategory("Semua");
+                }}
+                className="min-h-[40px] px-3 py-2 text-xs font-bold text-[#FF5C97] underline-offset-2 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+
+          {/* Product Grid: 2 columns on mobile (390px), 3-4 on desktop */}
+          {filteredProducts.length > 0 ? (
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {filteredProducts.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="glass-card mt-8 flex flex-col items-center justify-center rounded-3xl border-2 border-[#95D5B2]/50 p-8 text-center">
+              <CuteFlower
+                className="h-12 w-12"
+                petalColor="#FF5C97"
+                centerColor="#FDE68A"
+              />
+              <h3 className="font-display mt-3 text-base font-bold text-[#184E32]">
+                Waduh, app-nya gak ketemu nih
+              </h3>
+              <p className="mt-1 text-xs text-[#184E32]/75 sm:text-sm">
+                Coba cek kata kunci lain atau lihat semua kategori yaa.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveCategory("Semua");
+                }}
+                className="mt-4 min-h-[42px] rounded-2xl bg-[#184E32] px-5 py-2 text-xs font-bold text-white hover:bg-[#123c26] cursor-pointer"
+              >
+                Lihat Semua App
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* 4. Kenapa Kami Section + Sule #2 ("menuju 2027 yang josjis dan prikitiw") */}
+        <section
+          id="kenapa-kami"
+          className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
+        >
+          <div className="mb-6 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-xs font-bold text-[#FF5C97] sm:text-sm">
+                Biar gak ragu sebelum checkout
+              </span>
+              <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                Kenapa Jajan di Gama &amp; Abil?
+              </h2>
+            </div>
+            <p className="text-xs font-medium text-[#184E32]/75 sm:text-sm">
+              Murah boleh, tapi tetep aman &amp; garansi jelas
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            {/* 4 Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+              {WHY_US.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.title}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.35, delay: idx * 0.06 }}
+                    className="glass-card rounded-3xl border-2 border-[#95D5B2]/45 p-5 shadow-xs"
+                  >
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                      style={{ backgroundColor: item.bg, color: item.color }}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="font-display mt-3.5 text-base font-bold text-[#184E32]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#184E32]/75">
+                      {item.desc}
+                    </p>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Sule #2 Card ("menuju 2027 yang josjis dan prikitiw") */}
+            <div className="flex justify-center lg:col-span-4">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45 }}
+                className="w-full max-w-[320px]"
+              >
+                <motion.div
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { y: [0, -7, 0], rotate: [-1.2, 1.2, -1.2] }
+                  }
+                  transition={{ duration: 5.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative rounded-3xl border-4 border-white bg-gradient-to-br from-[#FFE4EF] via-white to-[#B7E4C7]/60 p-3 shadow-lg shadow-[#184E32]/10"
+                >
+                  <div
+                    className="absolute -top-3 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rotate-2 rounded-md bg-[#FF8FB8]/75 opacity-90"
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="pointer-events-none absolute -top-4 -right-3 z-20"
+                    aria-hidden="true"
+                  >
+                    <CuteFlower
+                      className="h-8 w-8 drop-shadow-sm"
+                      petalColor="#FF5C97"
+                      centerColor="#FDE68A"
+                    />
+                  </div>
+                  <div
+                    className="pointer-events-none absolute -bottom-3 -left-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4EF] shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <Heart className="h-4 w-4 fill-[#FF5C97] text-[#FF5C97]" />
+                  </div>
+
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#FFE4EF]">
+                    {!imgErrors.josjis ? (
+                      <img
+                        src={SULE_JOSJIS_IMAGE}
+                        alt="Mascot menuju 2027 yang josjis dan prikitiw"
+                        referrerPolicy="no-referrer"
+                        onError={() => markError("josjis")}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFE4EF] p-6 text-center">
+                        <Sparkles className="h-7 w-7 text-[#FF5C97]" />
+                        <span className="font-display text-xs font-bold text-[#184E32]">
+                          Menuju 2027 Josjis!
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between px-1.5 text-xs font-semibold text-[#184E32]">
+                    <span>vibes tiap hari</span>
+                    <span className="text-[#FF5C97]">josjis &amp; prikitiw ✨</span>
+                  </div>
+                </motion.div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Cara Order Section (3 Langkah + Sule #3 "kalo yang lain bisa, yaudah congrats deh") */}
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+          <div className="rounded-3xl border-2 border-[#95D5B2]/55 bg-gradient-to-br from-[#FFE4EF]/70 via-white/85 to-[#B7E4C7]/45 p-5 shadow-xs sm:p-8">
+            <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <div className="mb-6 flex items-center gap-2.5">
+                  <CuteRibbon className="h-8 w-8 shrink-0" />
+                  <div>
+                    <h2 className="font-display text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                      Cara Ordernya Gampang Pol
+                    </h2>
+                    <p className="text-xs font-medium text-[#184E32]/75 sm:text-sm">
+                      Gak sampe semenit udah beres
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {ORDER_STEPS.map((step, idx) => (
+                    <motion.div
+                      key={step.step}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.35, delay: idx * 0.08 }}
+                      className="relative flex flex-col justify-between rounded-3xl border-2 border-white bg-white/90 p-4 shadow-xs sm:p-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="font-display text-2xl font-extrabold text-[#FF5C97] tabular-nums">
+                            {step.step}
+                          </span>
+                          {idx < ORDER_STEPS.length - 1 && (
+                            <ArrowRight
+                              className="hidden h-4 w-4 text-[#95D5B2] sm:block"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <h3 className="font-display mt-2 text-base font-bold text-[#184E32]">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#184E32]/75 sm:text-sm">
+                          {step.desc}
+                        </p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sule #3 Card ("kalo yang lain bisa, yaudah congrats deh... prikitiiwwww") */}
+              <div className="flex justify-center lg:col-span-4">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45 }}
+                  className="w-full max-w-[300px]"
+                >
+                  <motion.div
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { y: [0, -6, 0], rotate: [1.4, -1.2, 1.4] }
+                    }
+                    transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative rounded-3xl border-4 border-white bg-gradient-to-br from-[#B7E4C7]/55 via-white to-[#FFE4EF] p-3 shadow-lg shadow-[#FF5C97]/15"
+                  >
+                    <div
+                      className="pointer-events-none absolute -top-4 -left-3 z-20"
+                      aria-hidden="true"
+                    >
+                      <CuteFlower
+                        className="h-8 w-8 drop-shadow-sm"
+                        petalColor="#95D5B2"
+                        centerColor="#FFF9F7"
+                      />
+                    </div>
+                    <div
+                      className="pointer-events-none absolute -right-2 -bottom-3 z-20"
+                      aria-hidden="true"
+                    >
+                      <CuteStar className="h-6 w-6 drop-shadow-xs" color="#FBBF24" />
+                    </div>
+
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#FFE4EF]">
+                      {!imgErrors.prikitiw ? (
+                        <img
+                          src={SULE_PRIKITIW_IMAGE}
+                          alt="Mascot kalo yang lain bisa yaudah congrats deh prikitiiwwww"
+                          referrerPolicy="no-referrer"
+                          onError={() => markError("prikitiw")}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFE4EF] p-6 text-center">
+                          <Sparkles className="h-7 w-7 text-[#FF5C97]" />
+                          <span className="font-display text-xs font-bold text-[#184E32]">
+                            Prikitiiwwww ✨
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-2.5 flex items-center justify-between px-1.5 text-xs font-semibold text-[#184E32]">
+                      <span>auto sat-set</span>
+                      <span className="text-[#FF5C97]">prikitiiwwww 🦋</span>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Testimoni, Screenshot Instagram + Twitter/X, & Sule #4 ("euy") */}
+        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+          <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-xs font-bold text-[#FF5C97] sm:text-sm">
+                Biar makin yakin, cek IG &amp; X aku yaa
+              </span>
+              <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                Testimoni &amp; Sosmed Resmi
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#FF5C97]/60 bg-white px-4 py-2 text-xs font-bold text-[#184E32] transition-colors hover:bg-[#FFE4EF] sm:text-sm"
+              >
+                <Instagram className="h-4 w-4 text-[#FF5C97]" />
+                <span>@{INSTAGRAM_HANDLE}</span>
+              </a>
+
+              <a
+                href={TWITTER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-2xl border-2 border-[#95D5B2]/80 bg-white px-4 py-2 text-xs font-bold text-[#184E32] transition-colors hover:bg-[#DFF5E8] sm:text-sm"
+              >
+                <span className="font-display text-sm font-extrabold">𝕏</span>
+                <span>@{TWITTER_HANDLE}</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Row 1: Instagram Screenshot + Twitter/X Screenshot + Sule #4 ("euy") */}
+          <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-3">
+            {/* Instagram Screenshot Card */}
+            <motion.a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+              className="glass-card flex flex-col justify-between rounded-3xl border-2 border-[#FF5C97]/40 p-3.5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="mb-2.5 flex items-center justify-between px-1 text-xs font-bold text-[#184E32]">
+                <span className="flex items-center gap-1.5">
+                  <Instagram className="h-4 w-4 text-[#FF5C97]" />
+                  Instagram · @{INSTAGRAM_HANDLE}
+                </span>
+                <span className="text-[11px] text-[#FF5C97]">Buka IG →</span>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-[#95D5B2]/40 bg-[#121212]">
+                {!imgErrors.ig ? (
+                  <img
+                    src={INSTAGRAM_SCREENSHOT_IMAGE}
+                    alt="Screenshot profil Instagram resmi appremium.gamaak"
+                    referrerPolicy="no-referrer"
+                    onError={() => markError("ig")}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex aspect-[9/16] flex-col items-center justify-center gap-2 bg-[#FFE4EF] p-6 text-center">
+                    <Instagram className="h-8 w-8 text-[#FF5C97]" />
+                    <span className="font-display text-sm font-bold text-[#184E32]">
+                      @{INSTAGRAM_HANDLE}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </motion.a>
+
+            {/* Twitter / X Screenshot Card */}
+            <motion.a
+              href={TWITTER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+              className="glass-card flex flex-col justify-between rounded-3xl border-2 border-[#95D5B2]/60 p-3.5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="mb-2.5 flex items-center justify-between px-1 text-xs font-bold text-[#184E32]">
+                <span className="flex items-center gap-1.5">
+                  <span className="font-display text-sm font-extrabold">𝕏</span>
+                  Twitter/X · @{TWITTER_HANDLE}
+                </span>
+                <span className="text-[11px] text-[#184E32]/75">Buka X →</span>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-[#95D5B2]/40 bg-[#000000]">
+                {!imgErrors.twitter ? (
+                  <img
+                    src={TWITTER_SCREENSHOT_IMAGE}
+                    alt="Screenshot profil Twitter X resmi abilprems"
+                    referrerPolicy="no-referrer"
+                    onError={() => markError("twitter")}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex aspect-[9/16] flex-col items-center justify-center gap-2 bg-[#DFF5E8] p-6 text-center">
+                    <span className="font-display text-2xl font-extrabold text-[#184E32]">
+                      𝕏
+                    </span>
+                    <span className="font-display text-sm font-bold text-[#184E32]">
+                      @{TWITTER_HANDLE}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </motion.a>
+
+            {/* Right Column: Sule #4 ("euy") + Quick Testimonials */}
+            <div className="flex flex-col justify-between gap-4">
+              {/* Sule #4 ("euy") Frame */}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45 }}
+              >
+                <motion.div
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { y: [0, -6, 0], rotate: [1.2, -1.2, 1.2] }
+                  }
+                  transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                  className="relative rounded-3xl border-4 border-white bg-gradient-to-br from-[#B7E4C7]/55 via-white to-[#FFE4EF] p-3 shadow-lg shadow-[#184E32]/10"
+                >
+                  <div
+                    className="pointer-events-none absolute -top-4 -left-3 z-20"
+                    aria-hidden="true"
+                  >
+                    <CuteFlower
+                      className="h-9 w-9 drop-shadow-sm"
+                      petalColor="#FF5C97"
+                      centerColor="#FFF9F7"
+                    />
+                  </div>
+                  <div
+                    className="pointer-events-none absolute -right-3 -bottom-3 z-20"
+                    aria-hidden="true"
+                  >
+                    <CuteFlower
+                      className="h-8 w-8 drop-shadow-sm"
+                      petalColor="#95D5B2"
+                      centerColor="#FDE68A"
+                    />
+                  </div>
+                  <div
+                    className="pointer-events-none absolute -top-3 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4EF] shadow-sm"
+                    aria-hidden="true"
+                  >
+                    <Heart className="h-4 w-4 fill-[#FF5C97] text-[#FF5C97]" />
+                  </div>
+
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#FFE4EF]">
+                    {!imgErrors.euy ? (
+                      <img
+                        src={SULE_EUY_IMAGE}
+                        alt="Mascot Gama & Abil Prems euy dengan bunga teratai"
+                        referrerPolicy="no-referrer"
+                        onError={() => markError("euy")}
+                        className="h-full w-full object-cover object-center"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFE4EF] p-6 text-center">
+                        <Sparkles className="h-8 w-8 text-[#FF5C97]" />
+                        <span className="font-display text-sm font-bold text-[#184E32]">
+                          Trusted Since 2023
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between px-1.5 text-xs font-semibold text-[#184E32]">
+                    <span>Trusted &amp; Bergaransi</span>
+                    <span className="text-[#FF5C97]">euy 🌸</span>
+                  </div>
+                </motion.div>
+              </motion.div>
+
+              {/* Testimonials Stack */}
+              <div className="space-y-3">
+                {TESTIMONIALS.map((item, idx) => (
+                  <motion.div
+                    key={item.name}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.35, delay: idx * 0.06 }}
+                    className="glass-card rounded-3xl border-2 border-[#95D5B2]/45 p-4 shadow-xs"
+                  >
+                    <div className="flex items-center gap-1.5 text-[#184E32]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF5C97]" />
+                      <span className="font-display text-sm font-bold">
+                        {item.name}
+                      </span>
+                      <span className="text-[11px] font-medium text-[#184E32]/65">
+                        · {item.role}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#184E32]/85 sm:text-sm">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <Footer />
+
+      {/* Floating Bottom Cart Bar */}
+      <div className="pointer-events-none fixed right-0 bottom-3 left-0 z-40 flex justify-center px-3">
+        <motion.button
+          key={cartShakeKey}
+          type="button"
+          onClick={() => setIsCartOpen(true)}
+          initial={false}
+          animate={
+            cartShakeKey > 0 && !prefersReducedMotion
+              ? {
+                  x: [0, -6, 6, -4, 4, 0],
+                  scale: [1, 1.04, 1],
+                }
+              : { x: 0, scale: 1 }
+          }
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-auto flex min-h-[52px] w-full max-w-md items-center justify-between gap-3 rounded-3xl border border-white/60 bg-[#184E32]/95 px-4 py-2.5 text-white shadow-xl shadow-[#184E32]/25 backdrop-blur-md transition-colors hover:bg-[#123c26] cursor-pointer"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-[#FF5C97] text-white">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+            <span className="truncate text-xs font-bold tabular-nums sm:text-sm">
+              Keranjang • {totalCount} item • {formatRupiah(totalPrice)}
+            </span>
+          </div>
+
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold text-[#FFE4EF]">
+            <span>Buka</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </motion.button>
+      </div>
+
+      {/* Cart Drawer / Modal */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        items={cartItems}
+        onClose={() => setIsCartOpen(false)}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onClearCart={handleClearCart}
+      />
+    </div>
+  );
+}

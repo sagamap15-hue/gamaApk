@@ -1,0 +1,6 @@
+{
+  "name": "Gama & Abil Prems",
+  "description": "Pricelist aplikasi premium murah, aman, bergaransi, dan terpercaya sejak 2023. Order cepat langsung via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
