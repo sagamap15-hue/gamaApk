@@ -11,7 +11,6 @@ import {
   Instagram,
   Heart,
   Sparkles,
-  CheckCircle2,
   X,
 } from "lucide-react";
 import {
@@ -31,6 +30,7 @@ import { Hero } from "./components/Hero";
 import { ProductCard } from "./components/ProductCard";
 import { CartDrawer } from "./components/CartDrawer";
 import { Footer } from "./components/Footer";
+import { TestimonialBoard } from "./components/TestimonialBoard";
 import { BrandIcon, CuteFlower, CuteRibbon, CuteStar } from "./components/BrandIcons";
 
 const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
@@ -43,9 +43,12 @@ const SULE_JOSJIS_IMAGE =
 const SULE_PRIKITIW_IMAGE =
   "/assets/aistudio/temp_image_06E0E82C-CE65-4478-BB8C-B9B3EDC94F32_df40ad2d.jpeg";
 
+// Background utama dari user
+const PAGE_BACKGROUND_IMAGE = "/assets/aistudio/IMG_9541_b751a16d.jpeg";
+
 // Screenshot IG & Twitter/X
-const INSTAGRAM_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9350_edd82e73.png";
-const TWITTER_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9351_d83cf141.png";
+const INSTAGRAM_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9542_b228c419.png";
+const TWITTER_SCREENSHOT_IMAGE = "/assets/aistudio/IMG_9543_d21bb75e.png";
 
 const WHY_US = [
   {
@@ -93,27 +96,6 @@ const ORDER_STEPS = [
     step: "03",
     title: "Checkout ke WA",
     desc: "Klik Checkout via WhatsApp, nanti rincian orderannya otomatis ketulis rapi di chat.",
-  },
-];
-
-const TESTIMONIALS = [
-  {
-    name: "Nabila R.",
-    role: "Mahasiswi · Langganan Canva & Viu",
-    quote:
-      "Udah langganan dari 2023 buat Canva Pro sama Viu, prosesnya sat-set banget terus kak Gama ramah pol!",
-  },
-  {
-    name: "Dimas P.",
-    role: "Anak SMA · Netflix & Spotify",
-    quote:
-      "Beneran harga pelajar, kemarin sempet ke-logout bentar langsung dibantu benerin gak pake ribet.",
-  },
-  {
-    name: "Kezia A.",
-    role: "Content Creator · CapCut & ChatGPT",
-    quote:
-      "Enak banget tinggal pilih paket di web, masukin keranjang, langsung ke WA. Gak perlu ngetik manual!",
   },
 ];
 
@@ -231,7 +213,22 @@ export default function App() {
   );
 
   return (
-    <div className="bg-matcha-grid relative min-h-screen overflow-x-hidden bg-[#FFF9F7] text-[#184E32]">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#FAFCC7] text-[#184E32]">
+      {/* Fixed Custom Background Image (mobile-safe, avoids background-attachment: fixed bugs) */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <img
+          src={PAGE_BACKGROUND_IMAGE}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-center"
+        />
+        {/* Very subtle translucent veil so foreground text stays super legible */}
+        <div className="absolute inset-0 bg-[#FFFDF2]/15" />
+      </div>
+
       {/* Floating Hearts & Flowers Background */}
       <FloatingDecor />
 
@@ -286,132 +283,134 @@ export default function App() {
           </div>
         </section>
 
-        {/* 3. Pricelist Section (Core) */}
+        {/* 3. Pricelist Section (Core) - Soft Green & Soft Pink Theme */}
         <section
           id="pricelist"
           className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
         >
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#FF5C97] sm:text-sm">
-                <CuteFlower
-                  className="h-5 w-5 shrink-0"
-                  petalColor="#FF5C97"
-                  centerColor="#FDE68A"
-                />
-                <span>Pricelist Lengkap</span>
-                <span aria-hidden="true">·</span>
-                <span>Tinggal Pilih Paket</span>
+          <div className="rounded-[32px] border-2 border-[#9FD7B6]/75 bg-gradient-to-br from-[#E3F6EA]/90 via-white/80 to-[#FCE7F1]/90 p-4 shadow-lg shadow-[#184E32]/8 backdrop-blur-md sm:p-8">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <div className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#D64D86] sm:text-sm">
+                  <CuteFlower
+                    className="h-5 w-5 shrink-0"
+                    petalColor="#F472A6"
+                    centerColor="#FDE68A"
+                  />
+                  <span>Pricelist Lengkap</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#1F5C3A]">Update Terbaru</span>
+                </div>
+                <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                  Mau Jajan App Apa Hari Ini?
+                </h2>
               </div>
-              <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
-                Mau Jajan App Apa Hari Ini?
-              </h2>
+
+              {/* Search Input */}
+              <div className="relative w-full md:w-80">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#184E32]/55"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari aplikasi premium..."
+                  aria-label="Cari aplikasi premium"
+                  className="min-h-[44px] w-full rounded-3xl border-2 border-[#95D5B2]/80 bg-white/95 py-2.5 pr-10 pl-10 text-sm text-[#184E32] shadow-xs placeholder:text-[#184E32]/45 focus:border-[#F472A6] focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Hapus pencarian"
+                    className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#184E32]/60 hover:bg-[#FCE7F1] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Search Input */}
-            <div className="relative w-full md:w-80">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#184E32]/55"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari aplikasi premium..."
-                aria-label="Cari aplikasi premium"
-                className="min-h-[44px] w-full rounded-3xl border-2 border-[#95D5B2]/65 bg-white/95 py-2.5 pr-10 pl-10 text-sm text-[#184E32] shadow-xs placeholder:text-[#184E32]/45 focus:border-[#FF5C97] focus:outline-none"
-              />
-              {searchQuery && (
+            {/* Category Filter Tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter kategori aplikasi"
+              className="mt-5 flex items-center gap-2 overflow-x-auto pb-1"
+            >
+              {CATEGORIES.map((category) => {
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    role="tab"
+                    aria-selected={isActive}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    className={`min-h-[40px] rounded-2xl px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all sm:text-sm cursor-pointer ${
+                      isActive
+                        ? "bg-[#2C7A50] text-white shadow-sm"
+                        : "border border-[#F6B3D0]/85 bg-white/90 text-[#184E32]/85 hover:bg-[#FCE7F1] hover:text-[#184E32]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+
+              {(searchQuery || activeCategory !== "Semua") && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Hapus pencarian"
-                  className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#184E32]/60 hover:bg-[#FFE4EF] cursor-pointer"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setActiveCategory("Semua");
+                  }}
+                  className="min-h-[40px] px-3 py-2 text-xs font-bold text-[#D64D86] underline-offset-2 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  Reset
                 </button>
               )}
             </div>
-          </div>
 
-          {/* Category Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label="Filter kategori aplikasi"
-            className="mt-5 flex items-center gap-2 overflow-x-auto pb-1"
-          >
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
+            {/* Product Grid: 2 columns on mobile (390px), 3-4 on desktop */}
+            {filteredProducts.length > 0 ? (
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                {filteredProducts.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={index}
+                    onAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="glass-card mt-8 flex flex-col items-center justify-center rounded-3xl border-2 border-[#95D5B2]/50 p-8 text-center">
+                <CuteFlower
+                  className="h-12 w-12"
+                  petalColor="#F472A6"
+                  centerColor="#FDE68A"
+                />
+                <h3 className="font-display mt-3 text-base font-bold text-[#184E32]">
+                  Waduh, app-nya gak ketemu nih
+                </h3>
+                <p className="mt-1 text-xs text-[#184E32]/75 sm:text-sm">
+                  Coba cek kata kunci lain atau lihat semua kategori yaa.
+                </p>
                 <button
-                  key={category}
-                  role="tab"
-                  aria-selected={isActive}
                   type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`min-h-[40px] rounded-2xl px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all sm:text-sm cursor-pointer ${
-                    isActive
-                      ? "bg-[#184E32] text-white shadow-sm"
-                      : "border border-[#95D5B2]/65 bg-white/85 text-[#184E32]/85 hover:bg-[#FFE4EF] hover:text-[#184E32]"
-                  }`}
+                  onClick={() => {
+                    setSearchQuery("");
+                    setActiveCategory("Semua");
+                  }}
+                  className="mt-4 min-h-[42px] rounded-2xl bg-[#184E32] px-5 py-2 text-xs font-bold text-white hover:bg-[#123c26] cursor-pointer"
                 >
-                  {category}
+                  Lihat Semua App
                 </button>
-              );
-            })}
-
-            {(searchQuery || activeCategory !== "Semua") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveCategory("Semua");
-                }}
-                className="min-h-[40px] px-3 py-2 text-xs font-bold text-[#FF5C97] underline-offset-2 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Reset
-              </button>
+              </div>
             )}
           </div>
-
-          {/* Product Grid: 2 columns on mobile (390px), 3-4 on desktop */}
-          {filteredProducts.length > 0 ? (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-              {filteredProducts.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="glass-card mt-8 flex flex-col items-center justify-center rounded-3xl border-2 border-[#95D5B2]/50 p-8 text-center">
-              <CuteFlower
-                className="h-12 w-12"
-                petalColor="#FF5C97"
-                centerColor="#FDE68A"
-              />
-              <h3 className="font-display mt-3 text-base font-bold text-[#184E32]">
-                Waduh, app-nya gak ketemu nih
-              </h3>
-              <p className="mt-1 text-xs text-[#184E32]/75 sm:text-sm">
-                Coba cek kata kunci lain atau lihat semua kategori yaa.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveCategory("Semua");
-                }}
-                className="mt-4 min-h-[42px] rounded-2xl bg-[#184E32] px-5 py-2 text-xs font-bold text-white hover:bg-[#123c26] cursor-pointer"
-              >
-                Lihat Semua App
-              </button>
-            </div>
-          )}
         </section>
 
         {/* 4. Kenapa Kami Section + Sule #2 ("menuju 2027 yang josjis dan prikitiw") */}
@@ -764,8 +763,8 @@ export default function App() {
               </div>
             </motion.a>
 
-            {/* Right Column: Sule #4 ("euy") + Quick Testimonials */}
-            <div className="flex flex-col justify-between gap-4">
+            {/* Right Column: Sule #4 ("euy") */}
+            <div className="flex flex-col justify-center gap-4">
               {/* Sule #4 ("euy") Frame */}
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
@@ -780,7 +779,7 @@ export default function App() {
                       : { y: [0, -6, 0], rotate: [1.2, -1.2, 1.2] }
                   }
                   transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                  className="relative rounded-3xl border-4 border-white bg-gradient-to-br from-[#B7E4C7]/55 via-white to-[#FFE4EF] p-3 shadow-lg shadow-[#184E32]/10"
+                  className="relative rounded-3xl border-4 border-white bg-gradient-to-br from-[#B7E4C7]/65 via-white to-[#FCE7F1] p-3 shadow-lg shadow-[#184E32]/10"
                 >
                   <div
                     className="pointer-events-none absolute -top-4 -left-3 z-20"
@@ -788,7 +787,7 @@ export default function App() {
                   >
                     <CuteFlower
                       className="h-9 w-9 drop-shadow-sm"
-                      petalColor="#FF5C97"
+                      petalColor="#F472A6"
                       centerColor="#FFF9F7"
                     />
                   </div>
@@ -803,13 +802,13 @@ export default function App() {
                     />
                   </div>
                   <div
-                    className="pointer-events-none absolute -top-3 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#FFE4EF] shadow-sm"
+                    className="pointer-events-none absolute -top-3 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-[#FCE7F1] shadow-sm"
                     aria-hidden="true"
                   >
-                    <Heart className="h-4 w-4 fill-[#FF5C97] text-[#FF5C97]" />
+                    <Heart className="h-4 w-4 fill-[#F472A6] text-[#F472A6]" />
                   </div>
 
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#FFE4EF]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#FCE7F1]">
                     {!imgErrors.euy ? (
                       <img
                         src={SULE_EUY_IMAGE}
@@ -819,8 +818,8 @@ export default function App() {
                         className="h-full w-full object-cover object-center"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFE4EF] p-6 text-center">
-                        <Sparkles className="h-8 w-8 text-[#FF5C97]" />
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FCE7F1] p-6 text-center">
+                        <Sparkles className="h-8 w-8 text-[#F472A6]" />
                         <span className="font-display text-sm font-bold text-[#184E32]">
                           Trusted Since 2023
                         </span>
@@ -830,39 +829,24 @@ export default function App() {
 
                   <div className="mt-2.5 flex items-center justify-between px-1.5 text-xs font-semibold text-[#184E32]">
                     <span>Trusted &amp; Bergaransi</span>
-                    <span className="text-[#FF5C97]">euy 🌸</span>
+                    <span className="text-[#F472A6]">euy 🌸</span>
                   </div>
                 </motion.div>
               </motion.div>
 
-              {/* Testimonials Stack */}
-              <div className="space-y-3">
-                {TESTIMONIALS.map((item, idx) => (
-                  <motion.div
-                    key={item.name}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.35, delay: idx * 0.06 }}
-                    className="glass-card rounded-3xl border-2 border-[#95D5B2]/45 p-4 shadow-xs"
-                  >
-                    <div className="flex items-center gap-1.5 text-[#184E32]">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF5C97]" />
-                      <span className="font-display text-sm font-bold">
-                        {item.name}
-                      </span>
-                      <span className="text-[11px] font-medium text-[#184E32]/65">
-                        · {item.role}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#184E32]/85 sm:text-sm">
-                      &ldquo;{item.quote}&rdquo;
-                    </p>
-                  </motion.div>
-                ))}
+              <div className="glass-card rounded-3xl border-2 border-[#9FD7B6]/60 p-4 text-center shadow-xs">
+                <p className="font-display text-sm font-extrabold text-[#184E32]">
+                  Udah pernah order?
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#184E32]/75">
+                  Yuk tinggalin ulasan testi kamu di kolom bawah biar makin banyak yang percaya!
+                </p>
               </div>
             </div>
           </div>
+
+          {/* Row 2: Interactive Testimonial Submission Form & Saved Reviews */}
+          <TestimonialBoard />
         </section>
       </main>
 

@@ -5,16 +5,17 @@
   --font-display: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-forest: #184E32;
   --color-sage: #95D5B2;
-  --color-pink-pop: #FF5C97;
-  --color-pink-soft: #FFE4EF;
-  --color-cream: #FFF9F7;
+  --color-sage-soft: #E3F6EA;
+  --color-pink-pop: #F472A6;
+  --color-pink-soft: #FCE7F1;
+  --color-cream: #FFFDF2;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #FFF9F7;
+    background-color: #FAFCC7;
     color: #184E32;
   }
 
@@ -23,18 +24,24 @@
   }
 }
 
-/* Gen Z coquette subtle grid + soft glassmorphism */
-.bg-matcha-grid {
-  background-image:
-    linear-gradient(to right, rgba(149, 213, 178, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 92, 151, 0.10) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Soft glassmorphism cards so the polka-dot fish background stays visible */
+.glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* Soft green and soft pink pricelist card variants */
+.pricelist-card-green {
+  background: linear-gradient(155deg, rgba(227, 246, 234, 0.94) 0%, rgba(255, 255, 255, 0.9) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pricelist-card-pink {
+  background: linear-gradient(155deg, rgba(252, 231, 241, 0.94) 0%, rgba(255, 255, 255, 0.9) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 /* Respect reduced motion preferences */

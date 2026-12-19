@@ -19,6 +19,7 @@ export const CATEGORIES = [
   "Musik",
   "Desain/Edit",
   "AI",
+  "Lainnya",
 ];
 
 /**
@@ -231,6 +232,66 @@ export const PRODUCTS = [
       { id: "viu-pl-3h", label: "3 hari", price: 10000 },
       { id: "viu-pl-14h", label: "14 hari", price: 16000 },
       { id: "viu-pl-1b", label: "1 bulan", price: 23000 },
+    ],
+  },
+  {
+    id: "amazon",
+    name: "Amazon",
+    subtitle: "Prime Video · Film & series HD",
+    category: "Streaming",
+    iconKey: "amazon",
+    accentBg: "#E6F5FC",
+    accentText: "#0B6691",
+    packages: [
+      { id: "amz-std", label: "Premium", price: 25000 },
+    ],
+  },
+  {
+    id: "loklok",
+    name: "Loklok",
+    subtitle: "Drakor, dracin & anime sub Indo",
+    category: "Streaming",
+    iconKey: "loklok",
+    accentBg: "#E8F4FA",
+    accentText: "#1E3A5F",
+    packages: [
+      { id: "ll-1b", label: "1 bulan", price: 25000 },
+    ],
+  },
+  {
+    id: "dazzcam",
+    name: "Dazzcam",
+    subtitle: "Pro · Filter kamera retro aesthetic",
+    category: "Desain/Edit",
+    iconKey: "dazzcam",
+    accentBg: "#F4F1EA",
+    accentText: "#3F3A32",
+    packages: [
+      { id: "dz-1t", label: "1 tahun", price: 23000 },
+    ],
+  },
+  {
+    id: "getcontact",
+    name: "Getcontact",
+    subtitle: "Premium · Cek tag & siapa yang nelpon",
+    category: "Lainnya",
+    iconKey: "getcontact",
+    accentBg: "#E5F4FD",
+    accentText: "#0B6496",
+    packages: [
+      { id: "gc-std", label: "Premium", price: 23000 },
+    ],
+  },
+  {
+    id: "dramabox",
+    name: "Dramabox",
+    subtitle: "VIP · Drama pendek seru bebas nonton",
+    category: "Streaming",
+    iconKey: "dramabox",
+    accentBg: "#FCE7F1",
+    accentText: "#BE2B6E",
+    packages: [
+      { id: "db-1b", label: "1 bulan", price: 26000 },
     ],
   },
 ];

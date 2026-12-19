@@ -23,7 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#95D5B2]/50 bg-[#FFF9F7]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-[#95D5B2]/60 bg-[#FFFDF2]/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6">
         {/* Zone 1: Brand Wordmark */}
         <a

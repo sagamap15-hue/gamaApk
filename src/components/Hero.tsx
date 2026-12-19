@@ -33,20 +33,20 @@ export const Hero: React.FC = () => {
       id="beranda"
       className="relative z-10 overflow-hidden pt-8 pb-10 sm:pt-14 sm:pb-16"
     >
-      {/* Soft matcha & strawberry pastel blobs */}
+      {/* Soft pastel blobs that blend with the polka-dot fish background */}
       <div
-        className="pointer-events-none absolute -top-20 -left-24 h-80 w-80 rounded-full bg-[#FFE4EF]/90 blur-3xl"
+        className="pointer-events-none absolute -top-20 -left-24 h-80 w-80 rounded-full bg-[#FFE4EF]/45 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-10 right-0 h-80 w-80 rounded-full bg-[#95D5B2]/45 blur-3xl"
+        className="pointer-events-none absolute top-10 right-0 h-80 w-80 rounded-full bg-[#95D5B2]/30 blur-3xl"
         aria-hidden="true"
       />
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
         {/* Left: Copy & CTAs */}
         <motion.div
-          className="lg:col-span-7"
+          className="glass-card rounded-[32px] border-2 border-white/80 p-6 shadow-md shadow-[#184E32]/8 sm:p-8 lg:col-span-7"
           variants={containerVariants}
           initial="hidden"
           animate="visible"

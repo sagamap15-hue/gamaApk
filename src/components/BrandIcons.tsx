@@ -142,6 +142,84 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
           <path d="M18.5 18.5L22 22" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
+    case "amazon":
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#00A8E1" />
+          <text
+            x="16"
+            y="18.5"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="12"
+            fontWeight="800"
+            fontFamily="Poppins, sans-serif"
+          >
+            pv
+          </text>
+          <path
+            d="M8.5 22c4.2 3.2 10.8 3.2 15 0"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      );
+    case "loklok":
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#1E293B" />
+          <path
+            d="M10.5 9.5h3.5v10h6.5v3.2h-10V9.5z"
+            fill="#38BDF8"
+          />
+          <circle cx="21.5" cy="12" r="2.5" fill="#F472A6" />
+        </svg>
+      );
+    case "dazzcam":
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#27272A" />
+          <rect
+            x="6.5"
+            y="10.5"
+            width="19"
+            height="13"
+            rx="3.5"
+            fill="#F4F4F5"
+          />
+          <circle cx="16" cy="17" r="4.2" fill="#27272A" />
+          <circle cx="16" cy="17" r="1.9" fill="#F59E0B" />
+          <circle cx="21.5" cy="13.5" r="1.2" fill="#EF4444" />
+        </svg>
+      );
+    case "getcontact":
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#0EA5E9" />
+          <circle cx="16" cy="12.5" r="4" fill="#FFFFFF" />
+          <path
+            d="M9.5 23.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"
+            fill="#FFFFFF"
+          />
+          <circle cx="22.5" cy="10.5" r="2.5" fill="#FDE047" />
+        </svg>
+      );
+    case "dramabox":
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="dramaboxGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#EC4899" />
+              <stop offset="100%" stopColor="#F97316" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#dramaboxGrad)" />
+          <rect x="7" y="9" width="18" height="14" rx="3.5" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+          <path d="M14 12.5l6.5 3.5-6.5 3.5v-7z" fill="#FFFFFF" />
+        </svg>
+      );
     case "chatgpt":
     default:
       return (
