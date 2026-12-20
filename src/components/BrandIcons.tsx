@@ -303,3 +303,53 @@ export const CuteStar: React.FC<{
     <path d="M12 2l2.4 6.8L21 11.2l-6.6 2.4L12 20.5l-2.4-6.9L3 11.2l6.6-2.4L12 2z" />
   </svg>
 );
+
+/**
+ * Ornamen strawberry lucu dengan daun hijau matcha dan biji krem.
+ */
+export const CuteStrawberry: React.FC<{ className?: string }> = ({
+  className = "w-7 h-7",
+}) => (
+  <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
+    {/* Tangkai */}
+    <path
+      d="M24 9c0-3 2-5 4-5.5"
+      stroke="#2D7A4F"
+      strokeWidth="2.8"
+      strokeLinecap="round"
+    />
+    {/* Badan strawberry */}
+    <path
+      d="M24 41.5C15.5 39 9.5 29.8 10 21c.4-6.6 5.4-10.2 14-10.2S37.6 14.4 38 21c.5 8.8-5.5 18-14 20.5z"
+      fill="#FF4F7D"
+      stroke="#D6285A"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* Highlight lembut */}
+    <ellipse
+      cx="17.5"
+      cy="21"
+      rx="2.3"
+      ry="5"
+      transform="rotate(-14 17.5 21)"
+      fill="#FF94B1"
+      opacity="0.7"
+    />
+    {/* Daun mahkota hijau matcha */}
+    <path
+      d="M24 14.5l-4.5-4.8-3.2 4.6-4.8-2.2 1.8 5.2c2.5-1.5 5-2 7-1.4L24 18l3.7-2.1c2-.6 4.5-.1 7 1.4l1.8-5.2-4.8 2.2-3.2-4.6L24 14.5z"
+      fill="#52B788"
+      stroke="#1F5C3A"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    {/* Biji krem kecil */}
+    <circle cx="19" cy="25" r="1.2" fill="#FFF4D6" />
+    <circle cx="25" cy="23.5" r="1.2" fill="#FFF4D6" />
+    <circle cx="30" cy="26.5" r="1.2" fill="#FFF4D6" />
+    <circle cx="22.5" cy="30.5" r="1.2" fill="#FFF4D6" />
+    <circle cx="27.5" cy="32" r="1.2" fill="#FFF4D6" />
+    <circle cx="24" cy="36.2" r="1.1" fill="#FFF4D6" />
+  </svg>
+);

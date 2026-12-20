@@ -31,7 +31,7 @@ import { ProductCard } from "./components/ProductCard";
 import { CartDrawer } from "./components/CartDrawer";
 import { Footer } from "./components/Footer";
 import { TestimonialBoard } from "./components/TestimonialBoard";
-import { BrandIcon, CuteFlower, CuteRibbon, CuteStar } from "./components/BrandIcons";
+import { BrandIcon, CuteFlower, CuteRibbon, CuteStar, CuteStrawberry } from "./components/BrandIcons";
 
 const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
 
@@ -288,7 +288,35 @@ export default function App() {
           id="pricelist"
           className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12"
         >
-          <div className="rounded-[32px] border-2 border-[#9FD7B6]/75 bg-gradient-to-br from-[#E3F6EA]/90 via-white/80 to-[#FCE7F1]/90 p-4 shadow-lg shadow-[#184E32]/8 backdrop-blur-md sm:p-8">
+          <div className="relative rounded-[32px] border-2 border-[#9FD7B6]/75 bg-gradient-to-br from-[#E3F6EA]/90 via-white/80 to-[#FCE7F1]/90 p-4 shadow-lg shadow-[#184E32]/8 backdrop-blur-md sm:p-8">
+            {/* Animated Strawberry Sticker Top-Left */}
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: [0, -8, 0], rotate: [-12, 10, -12] }
+              }
+              transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+              className="pointer-events-none absolute -top-5 -left-3 z-20"
+              aria-hidden="true"
+            >
+              <CuteStrawberry className="h-11 w-11 drop-shadow-sm sm:h-12 sm:w-12" />
+            </motion.div>
+
+            {/* Animated Strawberry Sticker Top-Right */}
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: [0, -7, 0], rotate: [10, -12, 10] }
+              }
+              transition={{ duration: 3.9, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
+              className="pointer-events-none absolute -top-5 -right-3 z-20"
+              aria-hidden="true"
+            >
+              <CuteStrawberry className="h-10 w-10 drop-shadow-sm sm:h-12 sm:w-12" />
+            </motion.div>
+
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
                 <div className="mb-1.5 flex items-center gap-2 text-xs font-bold text-[#D64D86] sm:text-sm">
@@ -301,9 +329,23 @@ export default function App() {
                   <span aria-hidden="true">·</span>
                   <span className="text-[#1F5C3A]">Update Terbaru</span>
                 </div>
-                <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
-                  Mau Jajan App Apa Hari Ini?
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-balance text-2xl font-extrabold text-[#184E32] sm:text-3xl">
+                    Mau Jajan App Apa Hari Ini?
+                  </h2>
+                  <motion.span
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { rotate: [-8, 12, -8], scale: [1, 1.08, 1] }
+                    }
+                    transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="inline-flex shrink-0"
+                    aria-hidden="true"
+                  >
+                    <CuteStrawberry className="h-8 w-8 sm:h-9 sm:w-9" />
+                  </motion.span>
+                </div>
               </div>
 
               {/* Search Input */}
@@ -375,7 +417,7 @@ export default function App() {
 
             {/* Product Grid: 2 columns on mobile (390px), 3-4 on desktop */}
             {filteredProducts.length > 0 ? (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                 {filteredProducts.map((product, index) => (
                   <ProductCard
                     key={product.id}

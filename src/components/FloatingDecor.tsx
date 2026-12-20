@@ -1,10 +1,10 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CuteFlower, CuteStar } from "./BrandIcons";
+import { CuteFlower, CuteStar, CuteStrawberry } from "./BrandIcons";
 
 interface FloatingItem {
   id: number;
-  type: "heart" | "flower" | "star";
+  type: "heart" | "flower" | "star" | "strawberry";
   left: string;
   size: number;
   duration: number;
@@ -14,18 +14,19 @@ interface FloatingItem {
 }
 
 const FLOATING_ITEMS: FloatingItem[] = [
-  { id: 1, type: "heart", left: "6%", size: 18, duration: 15, delay: 0, driftX: 18, opacity: 0.3 },
-  { id: 2, type: "flower", left: "16%", size: 22, duration: 19, delay: 2.5, driftX: -20, opacity: 0.26 },
-  { id: 3, type: "star", left: "28%", size: 15, duration: 14, delay: 5, driftX: 12, opacity: 0.32 },
-  { id: 4, type: "heart", left: "42%", size: 16, duration: 18, delay: 1.5, driftX: -16, opacity: 0.24 },
-  { id: 5, type: "flower", left: "58%", size: 20, duration: 21, delay: 4, driftX: 22, opacity: 0.24 },
-  { id: 6, type: "heart", left: "71%", size: 20, duration: 16, delay: 0.8, driftX: -14, opacity: 0.28 },
-  { id: 7, type: "star", left: "83%", size: 16, duration: 17, delay: 3.2, driftX: 16, opacity: 0.3 },
-  { id: 8, type: "flower", left: "92%", size: 19, duration: 20, delay: 6, driftX: -18, opacity: 0.26 },
+  { id: 1, type: "strawberry", left: "4%", size: 28, duration: 16, delay: 0, driftX: 20, opacity: 0.72 },
+  { id: 2, type: "flower", left: "14%", size: 22, duration: 19, delay: 2.5, driftX: -18, opacity: 0.3 },
+  { id: 3, type: "strawberry", left: "26%", size: 24, duration: 14, delay: 4.5, driftX: 16, opacity: 0.65 },
+  { id: 4, type: "heart", left: "39%", size: 17, duration: 18, delay: 1.5, driftX: -16, opacity: 0.28 },
+  { id: 5, type: "strawberry", left: "53%", size: 26, duration: 17, delay: 3, driftX: 22, opacity: 0.7 },
+  { id: 6, type: "flower", left: "66%", size: 21, duration: 20, delay: 0.8, driftX: -14, opacity: 0.28 },
+  { id: 7, type: "strawberry", left: "79%", size: 27, duration: 15, delay: 2, driftX: 18, opacity: 0.72 },
+  { id: 8, type: "star", left: "89%", size: 18, duration: 17, delay: 5.2, driftX: -14, opacity: 0.34 },
+  { id: 9, type: "strawberry", left: "94%", size: 23, duration: 18, delay: 6.5, driftX: -20, opacity: 0.64 },
 ];
 
 /**
- * Dekorasi love, bunga, dan bintang yang melayang lembut ke atas di background.
+ * Dekorasi strawberry, love, bunga, dan bintang yang melayang & bergoyang lembut di background.
  * Hanya menganimasikan transform & opacity agar ringan di HP.
  */
 export const FloatingDecor: React.FC = () => {
@@ -43,14 +44,14 @@ export const FloatingDecor: React.FC = () => {
       {FLOATING_ITEMS.map((item) => (
         <motion.div
           key={item.id}
-          style={{ left: item.left, bottom: "-48px" }}
+          style={{ left: item.left, bottom: "-56px" }}
           className="absolute will-change-transform"
-          initial={{ y: 0, x: 0, opacity: 0, rotate: -10 }}
+          initial={{ y: 0, x: 0, opacity: 0, rotate: -14 }}
           animate={{
             y: ["0vh", "-115vh"],
             x: [0, item.driftX, -item.driftX * 0.6, item.driftX * 0.4],
             opacity: [0, item.opacity, item.opacity, 0],
-            rotate: [-10, 14, -8, 12],
+            rotate: item.type === "strawberry" ? [-16, 16, -12, 14] : [-10, 14, -8, 12],
           }}
           transition={{
             duration: item.duration,
@@ -59,6 +60,11 @@ export const FloatingDecor: React.FC = () => {
             ease: "linear",
           }}
         >
+          {item.type === "strawberry" && (
+            <div style={{ width: item.size, height: item.size }}>
+              <CuteStrawberry className="h-full w-full drop-shadow-xs" />
+            </div>
+          )}
           {item.type === "heart" && (
             <svg
               width={item.size}
