@@ -22,6 +22,54 @@ export const ADMIN_EMAILS = [
   "sagamap.15@gmail.com",
 ];
 
+export interface ResolvedAuthInfo {
+  email: string;
+  emailVerified: boolean;
+  isAdmin: boolean;
+  providerIds: string[];
+  uid: string;
+}
+
+export async function resolveAuthInfo(user: User | null): Promise<ResolvedAuthInfo | null> {
+  if (!user) return null;
+
+  let tokenEmail = "";
+  let tokenVerified = false;
+  try {
+    const tokenResult = await user.getIdTokenResult();
+    if (typeof tokenResult.claims.email === "string") {
+      tokenEmail = tokenResult.claims.email.trim().toLowerCase();
+    }
+    tokenVerified = tokenResult.claims.email_verified === true;
+  } catch {
+    // Ignore token decode errors, fall back to User properties
+  }
+
+  const providerEmail =
+    user.providerData
+      ?.find((p) => typeof p?.email === "string" && p.email.trim().length > 0)
+      ?.email?.trim()
+      .toLowerCase() ?? "";
+
+  const userEmail = user.email?.trim().toLowerCase() ?? "";
+  const resolvedEmail = userEmail || tokenEmail || providerEmail;
+  const emailVerified = Boolean(user.emailVerified || tokenVerified);
+  const providerIds = user.providerData?.map((p) => p.providerId).filter(Boolean) ?? [];
+
+  const isAdmin =
+    Boolean(resolvedEmail) &&
+    emailVerified &&
+    ADMIN_EMAILS.includes(resolvedEmail);
+
+  return {
+    email: resolvedEmail,
+    emailVerified,
+    isAdmin,
+    providerIds,
+    uid: user.uid,
+  };
+}
+
 export function isAdminUser(user: User | null): boolean {
   if (!user || !user.email || !user.emailVerified) return false;
   return ADMIN_EMAILS.includes(user.email.trim().toLowerCase());
@@ -29,6 +77,8 @@ export function isAdminUser(user: User | null): boolean {
 
 export async function signInAdminWithGoogle(): Promise<User> {
   const provider = new GoogleAuthProvider();
+  provider.addScope("email");
+  provider.addScope("profile");
   provider.setCustomParameters({ prompt: "select_account" });
   const cred = await signInWithPopup(auth, provider);
   return cred.user;

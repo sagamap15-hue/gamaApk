@@ -37,6 +37,7 @@ import {
   handleFirestoreError,
   signInAdminWithGoogle,
   signOutAdmin,
+  type ResolvedAuthInfo,
 } from "../firebase";
 import { Product } from "../types/cart";
 import { BrandIcon, ICON_OPTIONS, CuteRibbon } from "./BrandIcons";
@@ -45,6 +46,7 @@ interface AdminModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: User | null;
+  authInfo: ResolvedAuthInfo | null;
   isAdmin: boolean;
   authReady: boolean;
   products: Product[];
@@ -84,6 +86,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   isOpen,
   onClose,
   user,
+  authInfo,
   isAdmin,
   authReady,
   products,
@@ -600,14 +603,38 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     Akun Ini Bukan Admin
                   </h3>
                   <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#184E32]/80 sm:text-sm">
-                    Kamu login sebagai{" "}
-                    <strong className="font-bold">{user.email}</strong>. Akses
-                    edit pricelist dikunci khusus untuk{" "}
+                    {authInfo?.email ? (
+                      <>
+                        Kamu login sebagai{" "}
+                        <strong className="font-bold">{authInfo.email}</strong>
+                        {!authInfo.emailVerified
+                          ? " (email belum terverifikasi Google)"
+                          : ""}
+                        .
+                      </>
+                    ) : (
+                      <>
+                        Email Google tidak terbaca oleh sistem (mungkin pengaturan{" "}
+                        <strong className="font-bold">
+                          Multiple accounts per email
+                        </strong>{" "}
+                        di Firebase aktif atau izin email belum diberikan).
+                      </>
+                    )}{" "}
+                    Akses edit pricelist dikunci khusus untuk{" "}
                     <strong className="font-bold text-[#C93B76]">
                       {ADMIN_EMAILS[0]}
                     </strong>
                     .
                   </p>
+                  {!authInfo?.email && (
+                    <p className="mt-2 max-w-xs rounded-2xl bg-[#FFF5F9] px-3 py-2 text-[11px] font-semibold text-[#9E2052]">
+                      Cek Firebase Console → Authentication → Settings → User
+                      account linking → pilih{" "}
+                      <strong>Link accounts that use the same email</strong>, lalu
+                      klik Keluar &amp; login ulang yaa!
+                    </p>
+                  )}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -864,7 +891,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#95D5B2]/80 bg-[#E3F6EA]/75 px-3.5 py-2.5 text-xs">
                     <div className="flex min-w-0 items-center gap-2 font-bold text-[#184E32]">
                       <ShieldCheck className="h-4 w-4 shrink-0 text-[#1F6B43]" />
-                      <span className="truncate">{user.email}</span>
+                      <span className="truncate">{authInfo?.email || user.email}</span>
                     </div>
                     <button
                       type="button"

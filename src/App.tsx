@@ -46,7 +46,8 @@ import {
   auth,
   db,
   handleFirestoreError,
-  isAdminUser,
+  resolveAuthInfo,
+  type ResolvedAuthInfo,
 } from "./firebase";
 
 const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
@@ -135,6 +136,7 @@ export default function App() {
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [activeBottomTab, setActiveBottomTab] = useState<"pricelist" | "order" | "testi">("pricelist");
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authInfo, setAuthInfo] = useState<ResolvedAuthInfo | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [firestoreProducts, setFirestoreProducts] = useState<Product[]>([]);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
@@ -142,14 +144,29 @@ export default function App() {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  const isAdmin = isAdminUser(authUser);
+  const isAdmin = Boolean(authInfo?.isAdmin);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setAuthUser(currentUser);
-      setAuthReady(true);
+      if (!currentUser) {
+        if (active) {
+          setAuthInfo(null);
+          setAuthReady(true);
+        }
+        return;
+      }
+      const info = await resolveAuthInfo(currentUser);
+      if (active) {
+        setAuthInfo(info);
+        setAuthReady(true);
+      }
     });
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   const loadProductsFromFirestore = useCallback(async () => {
@@ -523,7 +540,7 @@ export default function App() {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-dashed border-[#1F6B43]/50 bg-white/90 px-4 py-2.5 text-xs shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-[#184E32]">
                   <ShieldCheck className="h-4 w-4 text-[#1F6B43]" />
-                  <span>Mode Admin aktif ({authUser?.email})</span>
+                  <span>Mode Admin aktif ({authInfo?.email || authUser?.email})</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -1164,6 +1181,7 @@ export default function App() {
           setEditingProduct(null);
         }}
         user={authUser}
+        authInfo={authInfo}
         isAdmin={isAdmin}
         authReady={authReady}
         products={activeProducts}
