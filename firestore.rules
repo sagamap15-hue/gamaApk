@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdminEmail() {
+      return request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'lalagamaa77@gmail.com',
+          'sagamap.15@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isAdminEmail()
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidFirstPackage(pkg) {
+      return pkg is map
+        && pkg.keys().hasAll(['id', 'label', 'price'])
+        && pkg.keys().hasOnly(['id', 'label', 'price'])
+        && pkg.id is string && pkg.id.size() >= 1 && pkg.id.size() <= 64 && pkg.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && pkg.label is string && pkg.label.size() >= 1 && pkg.label.size() <= 60
+        && pkg.price is number && pkg.price >= 0 && pkg.price <= 10000000;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'subtitle', 'category', 'iconKey',
+          'accentBg', 'accentText', 'packages', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'subtitle', 'category', 'iconKey',
+          'accentBg', 'accentText', 'packages', 'sortOrder',
+          'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 120
+        && data.category in ['Streaming', 'Musik', 'Desain/Edit', 'AI', 'Lainnya']
+        && data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 32 && data.iconKey.matches('^[a-z0-9\\-]+$')
+        && data.accentBg is string && data.accentBg.size() == 7 && data.accentBg.matches('^#[0-9a-fA-F]{6}$')
+        && data.accentText is string && data.accentText.size() == 7 && data.accentText.matches('^#[0-9a-fA-F]{6}$')
+        && data.packages is list && data.packages.size() >= 1 && data.packages.size() <= 20
+        && isValidFirstPackage(data.packages[0])
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    // --- Public Storefront Pricelist Catalog (Zero PII) ---
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      // Intentional public storefront catalog list containing zero PII
+      allow list: if true;
+
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == productId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subtitle', 'category', 'iconKey',
+          'accentBg', 'accentText', 'packages', 'sortOrder',
+          'updatedAt', 'updatedBy'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    // --- Trusted Admin Roster (Client Writes Strictly Forbidden) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn()
+        && isValidId(adminUid)
+        && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

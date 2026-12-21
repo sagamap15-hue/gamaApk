@@ -13,6 +13,7 @@ export interface Product {
   accentBg: string;
   accentText: string;
   packages: ProductPackage[];
+  sortOrder?: number;
 }
 
 export interface CartItem {

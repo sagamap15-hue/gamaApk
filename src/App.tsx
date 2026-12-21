@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Search,
@@ -16,7 +16,10 @@ import {
   ClipboardList,
   ChevronLeft,
   ChevronRight,
+  Plus,
 } from "lucide-react";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { collection, getDocs, limit, query } from "firebase/firestore";
 import {
   CATEGORIES,
   HIGHLIGHT_APPS,
@@ -36,7 +39,15 @@ import { CartDrawer } from "./components/CartDrawer";
 import { Footer } from "./components/Footer";
 import { TestimonialBoard } from "./components/TestimonialBoard";
 import { WebOrderSection } from "./components/WebOrderSection";
+import { AdminModal } from "./components/AdminModal";
 import { BrandIcon, CuteFlower, CuteRibbon, CuteStar, CuteStrawberry } from "./components/BrandIcons";
+import {
+  OperationType,
+  auth,
+  db,
+  handleFirestoreError,
+  isAdminUser,
+} from "./firebase";
 
 const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
 
@@ -123,8 +134,75 @@ export default function App() {
   const [cartShakeKey, setCartShakeKey] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [activeBottomTab, setActiveBottomTab] = useState<"pricelist" | "order" | "testi">("pricelist");
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [firestoreProducts, setFirestoreProducts] = useState<Product[]>([]);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  const isAdmin = isAdminUser(authUser);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setAuthUser(currentUser);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  const loadProductsFromFirestore = useCallback(async () => {
+    try {
+      const q = query(collection(db, "products"), limit(100));
+      const snap = await getDocs(q);
+      const items: Product[] = snap.docs.map((docSnap) => {
+        const data = docSnap.data();
+        return {
+          id: typeof data.id === "string" ? data.id : docSnap.id,
+          name: typeof data.name === "string" ? data.name : "APK Premium",
+          subtitle: typeof data.subtitle === "string" ? data.subtitle : "",
+          category: typeof data.category === "string" ? data.category : "Lainnya",
+          iconKey: typeof data.iconKey === "string" ? data.iconKey : "generic",
+          accentBg: typeof data.accentBg === "string" ? data.accentBg : "#FFE3EC",
+          accentText:
+            typeof data.accentText === "string" ? data.accentText : "#D62865",
+          packages: Array.isArray(data.packages) ? data.packages : [],
+          sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 999,
+        };
+      });
+      items.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+      setFirestoreProducts(items);
+    } catch (error) {
+      try {
+        handleFirestoreError(error, OperationType.LIST, "products");
+      } catch {
+        // Keep built-in pricelist fallback visible if Firestore read fails
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProductsFromFirestore();
+  }, [loadProductsFromFirestore]);
+
+  const activeProducts: Product[] =
+    firestoreProducts.length > 0 ? firestoreProducts : (PRODUCTS as Product[]);
+
+  const firestoreProductIds = useMemo(
+    () => firestoreProducts.map((p) => p.id),
+    [firestoreProducts]
+  );
+
+  const openAdminManager = () => {
+    setEditingProduct(null);
+    setIsAdminModalOpen(true);
+  };
+
+  const openAdminEdit = (product: Product) => {
+    setEditingProduct(product);
+    setIsAdminModalOpen(true);
+  };
 
   const scrollCarousel = (direction: "left" | "right") => {
     const el = carouselRef.current;
@@ -158,7 +236,7 @@ export default function App() {
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return (PRODUCTS as Product[]).filter((product) => {
+    return activeProducts.filter((product) => {
       const matchesCategory =
         activeCategory === "Semua" || product.category === activeCategory;
       const matchesQuery =
@@ -169,7 +247,7 @@ export default function App() {
         product.packages.some((pkg) => pkg.label.toLowerCase().includes(q));
       return matchesCategory && matchesQuery;
     });
-  }, [searchQuery, activeCategory]);
+  }, [activeProducts, searchQuery, activeCategory]);
 
   const handleAddToCart = (product: Product, packageId: string) => {
     const pkg = product.packages.find((p) => p.id === packageId);
@@ -440,6 +518,26 @@ export default function App() {
               )}
             </div>
 
+            {/* Subtle Admin Quick Action Bar (only visible when signed in as admin) */}
+            {isAdmin && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-dashed border-[#1F6B43]/50 bg-white/90 px-4 py-2.5 text-xs shadow-xs">
+                <div className="flex items-center gap-2 font-bold text-[#184E32]">
+                  <ShieldCheck className="h-4 w-4 text-[#1F6B43]" />
+                  <span>Mode Admin aktif ({authUser?.email})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={openAdminManager}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#184E32] px-3.5 py-1 text-xs font-bold text-white hover:bg-[#123c26] cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Tambah / Kelola APK</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Landscape Horizontal Swipeable Pricelist Carousel */}
             {filteredProducts.length > 0 ? (
               <div className="relative mt-6">
@@ -480,6 +578,8 @@ export default function App() {
                         product={product}
                         index={index}
                         onAddToCart={handleAddToCart}
+                        isAdmin={isAdmin}
+                        onEditProduct={openAdminEdit}
                       />
                     </div>
                   ))}
@@ -954,7 +1054,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer isAdmin={isAdmin} onOpenAdmin={openAdminManager} />
 
       {/* Compact Floating Cart Pill (shown above bottom bar when cart has items) */}
       {totalCount > 0 && (
@@ -1054,6 +1154,22 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
+      />
+
+      {/* Admin Management Modal */}
+      <AdminModal
+        isOpen={isAdminModalOpen}
+        onClose={() => {
+          setIsAdminModalOpen(false);
+          setEditingProduct(null);
+        }}
+        user={authUser}
+        isAdmin={isAdmin}
+        authReady={authReady}
+        products={activeProducts}
+        firestoreProductIds={firestoreProductIds}
+        initialEditProduct={editingProduct}
+        onRefreshProducts={loadProductsFromFirestore}
       />
     </div>
   );

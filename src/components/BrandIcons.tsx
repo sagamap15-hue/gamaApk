@@ -313,7 +313,6 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
         </svg>
       );
     case "chatgpt":
-    default:
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
           <rect
@@ -336,8 +335,44 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
           <circle cx="16" cy="16" r="2.2" fill="#FFFFFF" />
         </svg>
       );
+    case "generic":
+    default:
+      return (
+        <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="genericAppGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#95D5B2" />
+              <stop offset="100%" stopColor="#F472A6" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#genericAppGrad)" />
+          <path
+            d="M16 7.5l2.2 6.3 6.3 2.2-6.3 2.2-2.2 6.3-2.2-6.3L7.5 16l6.3-2.2L16 7.5z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
   }
 };
+
+export const ICON_OPTIONS = [
+  { key: "generic", label: "Umum (Sparkle)" },
+  { key: "netflix", label: "Netflix" },
+  { key: "spotify", label: "Spotify" },
+  { key: "youtube", label: "YouTube" },
+  { key: "disney", label: "Disney+" },
+  { key: "canva", label: "Canva" },
+  { key: "capcut", label: "CapCut" },
+  { key: "applemusic", label: "Apple Music" },
+  { key: "viu", label: "Viu" },
+  { key: "iqiyi", label: "iQIYI" },
+  { key: "amazon", label: "Amazon" },
+  { key: "loklok", label: "Loklok" },
+  { key: "dazzcam", label: "Dazzcam" },
+  { key: "getcontact", label: "Getcontact" },
+  { key: "dramabox", label: "Dramabox" },
+  { key: "chatgpt", label: "ChatGPT" },
+];
 
 /**
  * Ornamen pita lucu (cute pink ribbon) ala poster Gama & Abil Prems.

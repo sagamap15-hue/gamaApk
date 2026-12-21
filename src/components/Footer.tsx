@@ -1,5 +1,5 @@
 import React from "react";
-import { Instagram, MessageCircle, Heart } from "lucide-react";
+import { Instagram, MessageCircle, Heart, Lock, ShieldCheck } from "lucide-react";
 import {
   buildWhatsAppOrderUrl,
   INSTAGRAM_HANDLE,
@@ -10,7 +10,15 @@ import {
 } from "../data/products.js";
 import { CuteFlower, CuteRibbon } from "./BrandIcons";
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  isAdmin?: boolean;
+  onOpenAdmin: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  isAdmin = false,
+  onOpenAdmin,
+}) => {
   return (
     <footer
       id="kontak"
@@ -97,7 +105,26 @@ export const Footer: React.FC = () => {
             <Heart className="h-3.5 w-3.5 fill-[#FF5C97] text-[#FF5C97]" />
             <span>oleh Gama &amp; Abil Prems · Since 2023</span>
           </p>
-          <p>WhatsApp {WHATSAPP_DISPLAY} · Trusted &amp; Bergaransi</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <p>WhatsApp {WHATSAPP_DISPLAY} · Trusted &amp; Bergaransi</p>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="inline-flex items-center gap-1 rounded-full border border-[#184E32]/20 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-[#184E32]/80 transition-colors hover:border-[#F472A6] hover:bg-[#FCE7F1] hover:text-[#184E32] cursor-pointer"
+            >
+              {isAdmin ? (
+                <>
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#1F6B43]" />
+                  <span>Panel Admin</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3 w-3 text-[#C93B76]" />
+                  <span>Admin</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </footer>

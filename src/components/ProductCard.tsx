@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus, Check, ChevronDown } from "lucide-react";
+import { Plus, Check, ChevronDown, Pencil } from "lucide-react";
 import { Product } from "../types/cart";
 import { formatRupiah } from "../data/products.js";
 import { BrandIcon, CuteStrawberry } from "./BrandIcons";
@@ -9,6 +9,8 @@ interface ProductCardProps {
   product: Product;
   index: number;
   onAddToCart: (product: Product, packageId: string) => void;
+  isAdmin?: boolean;
+  onEditProduct?: (product: Product) => void;
 }
 
 /**
@@ -99,6 +101,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   index,
   onAddToCart,
+  isAdmin = false,
+  onEditProduct,
 }) => {
   const [selectedPkgId, setSelectedPkgId] = useState<string>(
     product.packages[0]?.id ?? ""
@@ -171,12 +175,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <BrandIcon iconKey={product.iconKey} className="h-full w-full" />
           </div>
 
-          <span
-            style={{ color: theme.categoryText }}
-            className="text-right text-[11px] font-bold tracking-tight sm:text-xs"
-          >
-            {product.category}
-          </span>
+          <div className="flex flex-col items-end gap-1">
+            <span
+              style={{ color: theme.categoryText }}
+              className="text-right text-[11px] font-bold tracking-tight sm:text-xs"
+            >
+              {product.category}
+            </span>
+            {isAdmin && onEditProduct && (
+              <button
+                type="button"
+                onClick={() => onEditProduct(product)}
+                aria-label={`Edit ${product.name}`}
+                className="inline-flex items-center gap-1 rounded-full border border-[#184E32]/20 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#184E32] shadow-xs transition-colors hover:bg-[#FCE7F1] hover:text-[#C93B76] cursor-pointer"
+              >
+                <Pencil className="h-3 w-3" />
+                <span>Edit</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Title & Subtitle */}
