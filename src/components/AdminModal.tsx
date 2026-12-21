@@ -194,10 +194,27 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     try {
       await signInAdminWithGoogle();
     } catch (error) {
-      const msg =
-        error instanceof Error && error.message.includes("popup-closed")
-          ? "Login dibatalkan. Coba klik lagi yaa."
-          : "Gagal login Google. Pastiin popup browser tidak diblokir yaa.";
+      const code =
+        typeof error === "object" && error !== null && "code" in error
+          ? String((error as { code?: unknown }).code)
+          : "";
+      const currentHost =
+        typeof window !== "undefined" ? window.location.hostname : "";
+
+      let msg = "Gagal login Google. Coba buka di Safari/Chrome biasa yaa.";
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        msg = "Login dibatalkan. Coba klik lagi yaa.";
+      } else if (code === "auth/unauthorized-domain") {
+        msg = `Domain "${currentHost}" belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains). Tambahin dulu domain ini yaa!`;
+      } else if (code === "auth/popup-blocked") {
+        msg = "Popup login diblokir browser. Coba klik ikon Safari/Chrome di pojok bawah biar dibuka di browser utama yaa.";
+      } else if (code === "auth/network-request-failed") {
+        msg = "Koneksi lagi bermasalah. Cek internet terus coba lagi yaa.";
+      } else if (code === "auth/operation-not-allowed") {
+        msg = "Login Google belum diaktifkan di Firebase Console.";
+      } else if (code) {
+        msg = `Gagal login Google (${code}). Coba buka di Safari/Chrome utama yaa.`;
+      }
       setStatusMsg({ type: "error", text: msg });
     } finally {
       setAuthBusy(false);
