@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Quicksand", ui-rounded, system-ui, sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
   --color-forest: #184E32;
   --color-sage: #95D5B2;
   --color-sage-soft: #E3F6EA;
@@ -26,12 +26,12 @@
 
 /* Soft glassmorphism cards so the polka-dot fish background stays visible */
 .glass-card {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Soft green and soft pink pricelist card variants */
+/* Soft green and soft pink card variants */
 .pricelist-card-green {
   background: linear-gradient(155deg, rgba(227, 246, 234, 0.94) 0%, rgba(255, 255, 255, 0.9) 100%);
   backdrop-filter: blur(10px);
@@ -44,9 +44,56 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
+/* Hide scrollbars cleanly for horizontal landscape pricelist swipe */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle aesthetic glow for "Gama & Abil" brand typography */
+@keyframes softBrandGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(244, 114, 166, 0.35))
+      drop-shadow(0 0 14px rgba(149, 213, 178, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(244, 114, 166, 0.58))
+      drop-shadow(0 0 22px rgba(255, 182, 213, 0.55));
+  }
+}
+
+.brand-glow-hero {
+  background: linear-gradient(115deg, #184E32 0%, #2D7A52 38%, #E14D8E 75%, #F472A6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: softBrandGlow 3.6s ease-in-out infinite;
+}
+
+.brand-glow-pink {
+  color: #EC4899;
+  text-shadow:
+    0 0 8px rgba(244, 114, 166, 0.45),
+    0 0 18px rgba(252, 231, 241, 0.9);
+}
+
+.brand-glow-nav {
+  background: linear-gradient(110deg, #184E32 0%, #2D7A52 48%, #D94682 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(244, 114, 166, 0.28));
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .brand-glow-hero {
+    animation: none;
   }
 }

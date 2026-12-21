@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Send, Star, CheckCircle2, Trash2, MessageSquareHeart } from "lucide-react";
+import {
+  Send,
+  Star,
+  CheckCircle2,
+  Trash2,
+  MessageSquareHeart,
+  EyeOff,
+} from "lucide-react";
 import { PRODUCTS } from "../data/products.js";
 import { CuteFlower, CuteRibbon } from "./BrandIcons";
 
@@ -12,9 +19,11 @@ export interface SavedTestimonial {
   quote: string;
   createdAt: string;
   isUserAdded?: boolean;
+  isAnonymous?: boolean;
 }
 
 const TESTIMONIALS_STORAGE_KEY = "gama_abil_prems_testimonials_v1";
+const TESTIMONIAL_DRAFT_KEY = "gama_abil_prems_testimonial_draft_v1";
 
 const DEFAULT_TESTIMONIALS: SavedTestimonial[] = [
   {
@@ -48,6 +57,7 @@ const DEFAULT_TESTIMONIALS: SavedTestimonial[] = [
 
 const APP_OPTIONS = [
   ...Array.from(new Set(PRODUCTS.map((p) => p.name))),
+  "Jasa Web Order",
   "Lainnya",
 ];
 
@@ -77,14 +87,52 @@ export const TestimonialBoard: React.FC = () => {
     return [];
   });
 
-  const [name, setName] = useState("");
-  const [selectedApp, setSelectedApp] = useState("Netflix");
-  const [rating, setRating] = useState(5);
-  const [quote, setQuote] = useState("");
+  const [name, setName] = useState(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(TESTIMONIAL_DRAFT_KEY) || "{}");
+      return typeof draft.name === "string" ? draft.name : "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedApp, setSelectedApp] = useState(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(TESTIMONIAL_DRAFT_KEY) || "{}");
+      return typeof draft.selectedApp === "string" ? draft.selectedApp : "Netflix";
+    } catch {
+      return "Netflix";
+    }
+  });
+  const [rating, setRating] = useState(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(TESTIMONIAL_DRAFT_KEY) || "{}");
+      return typeof draft.rating === "number" ? draft.rating : 5;
+    } catch {
+      return 5;
+    }
+  });
+  const [quote, setQuote] = useState(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(TESTIMONIAL_DRAFT_KEY) || "{}");
+      return typeof draft.quote === "string" ? draft.quote : "";
+    } catch {
+      return "";
+    }
+  });
+  const [isAnonymous, setIsAnonymous] = useState(() => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(TESTIMONIAL_DRAFT_KEY) || "{}");
+      return Boolean(draft.isAnonymous);
+    } catch {
+      return false;
+    }
+  });
+
   const [errorMsg, setErrorMsg] = useState("");
   const [submittedNotice, setSubmittedNotice] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
+  // Auto-save submitted reviews
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -96,13 +144,28 @@ export const TestimonialBoard: React.FC = () => {
     }
   }, [userReviews]);
 
+  // Auto-save review draft while typing (debounced gently)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(
+          TESTIMONIAL_DRAFT_KEY,
+          JSON.stringify({ name, selectedApp, rating, quote, isAnonymous })
+        );
+      } catch {
+        // Ignore storage write errors
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [name, selectedApp, rating, quote, isAnonymous]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = name.trim();
+    const cleanName = isAnonymous ? "Anonymous 🌸" : name.trim();
     const cleanQuote = quote.trim();
 
-    if (!cleanName) {
-      setErrorMsg("Isi nama atau panggilan kamu dulu yaa.");
+    if (!isAnonymous && !cleanName) {
+      setErrorMsg("Isi nama kamu dulu yaa, atau centang Anonymous.");
       return;
     }
     if (cleanQuote.length < 5) {
@@ -119,12 +182,19 @@ export const TestimonialBoard: React.FC = () => {
       quote: cleanQuote.slice(0, 280),
       createdAt: formatIndoDate(new Date()),
       isUserAdded: true,
+      isAnonymous,
     };
 
     setUserReviews((prev) => [newReview, ...prev]);
     setName("");
     setQuote("");
     setRating(5);
+    setIsAnonymous(false);
+    try {
+      localStorage.removeItem(TESTIMONIAL_DRAFT_KEY);
+    } catch {
+      // Ignore
+    }
     setSubmittedNotice(true);
     window.setTimeout(() => setSubmittedNotice(false), 3200);
   };
@@ -136,7 +206,7 @@ export const TestimonialBoard: React.FC = () => {
   const allReviews = [...userReviews, ...DEFAULT_TESTIMONIALS];
 
   return (
-    <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div id="testi" className="mt-8 scroll-mt-24 grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left: Form Ulasan Testi */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
@@ -163,8 +233,8 @@ export const TestimonialBoard: React.FC = () => {
               <h3 className="font-display text-lg font-extrabold text-[#184E32]">
                 Tulis Ulasan Testi Kamu
               </h3>
-              <p className="text-xs text-[#184E32]/70">
-                Udah pernah jajan? Ceritain pengalamannya di sini yaa (tersimpan di browser ini).
+              <p className="text-xs font-medium text-[#184E32]/70">
+                Draft &amp; ulasan tersave otomatis di browser ini yaa.
               </p>
             </div>
           </div>
@@ -174,7 +244,7 @@ export const TestimonialBoard: React.FC = () => {
             <div>
               <label
                 htmlFor="testi-name"
-                className="mb-1 block text-xs font-semibold text-[#184E32]/85"
+                className="mb-1 block text-xs font-bold text-[#184E32]/85"
               >
                 Nama / Inisial
               </label>
@@ -182,19 +252,34 @@ export const TestimonialBoard: React.FC = () => {
                 id="testi-name"
                 type="text"
                 maxLength={40}
-                value={name}
+                disabled={isAnonymous}
+                value={isAnonymous ? "Anonymous 🌸" : name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Misal: Alya S."
-                className="min-h-[42px] w-full rounded-2xl border border-[#95D5B2]/80 bg-white/95 px-3.5 py-2 text-sm text-[#184E32] placeholder:text-[#184E32]/40 focus:border-[#F472A6] focus:outline-none"
+                className="min-h-[42px] w-full rounded-2xl border border-[#95D5B2]/80 bg-white/95 px-3.5 py-2 text-sm text-[#184E32] placeholder:text-[#184E32]/40 focus:border-[#F472A6] focus:outline-none disabled:bg-[#FCE7F1]/60 disabled:text-[#A03867]"
               />
             </div>
+
+            {/* Checkbox Kirim sebagai Anonymous */}
+            <label className="flex min-h-[40px] items-center gap-2.5 rounded-2xl border border-dashed border-[#F4A6C8] bg-[#FFF5F9]/90 px-3 py-2 text-xs font-semibold text-[#184E32] cursor-pointer sm:text-sm">
+              <input
+                type="checkbox"
+                checked={isAnonymous}
+                onChange={(e) => setIsAnonymous(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#D64D86] cursor-pointer"
+              />
+              <EyeOff className="h-4 w-4 shrink-0 text-[#C93B76]" />
+              <span>
+                Kirim sebagai <strong className="font-bold">Anonymous 🌸</strong>
+              </span>
+            </label>
 
             {/* Aplikasi & Rating */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="testi-app"
-                  className="mb-1 block text-xs font-semibold text-[#184E32]/85"
+                  className="mb-1 block text-xs font-bold text-[#184E32]/85"
                 >
                   Apk yang Dibeli
                 </label>
@@ -202,7 +287,7 @@ export const TestimonialBoard: React.FC = () => {
                   id="testi-app"
                   value={selectedApp}
                   onChange={(e) => setSelectedApp(e.target.value)}
-                  className="min-h-[42px] w-full rounded-2xl border border-[#95D5B2]/80 bg-white/95 px-3 py-2 text-sm font-medium text-[#184E32] focus:border-[#F472A6] focus:outline-none cursor-pointer"
+                  className="min-h-[42px] w-full rounded-2xl border border-[#95D5B2]/80 bg-white/95 px-3 py-2 text-sm font-semibold text-[#184E32] focus:border-[#F472A6] focus:outline-none cursor-pointer"
                 >
                   {APP_OPTIONS.map((app) => (
                     <option key={app} value={app}>
@@ -213,7 +298,7 @@ export const TestimonialBoard: React.FC = () => {
               </div>
 
               <div>
-                <span className="mb-1 block text-xs font-semibold text-[#184E32]/85">
+                <span className="mb-1 block text-xs font-bold text-[#184E32]/85">
                   Rating
                 </span>
                 <div
@@ -247,11 +332,11 @@ export const TestimonialBoard: React.FC = () => {
               <div className="mb-1 flex items-center justify-between">
                 <label
                   htmlFor="testi-quote"
-                  className="text-xs font-semibold text-[#184E32]/85"
+                  className="text-xs font-bold text-[#184E32]/85"
                 >
                   Ulasan Kamu
                 </label>
-                <span className="text-[11px] text-[#184E32]/55 tabular-nums">
+                <span className="text-[11px] font-medium text-[#184E32]/55 tabular-nums">
                   {quote.length}/280
                 </span>
               </div>
@@ -267,7 +352,7 @@ export const TestimonialBoard: React.FC = () => {
             </div>
 
             {errorMsg && (
-              <p className="text-xs font-semibold text-[#C9184A]" role="alert">
+              <p className="text-xs font-bold text-[#C9184A]" role="alert">
                 {errorMsg}
               </p>
             )}
@@ -282,7 +367,7 @@ export const TestimonialBoard: React.FC = () => {
                   role="status"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2C7A50]" />
-                  <span>Makasih banyakk! Ulasan kamu udah tersimpan.</span>
+                  <span>Makasih banyakk! Ulasan kamu udah tersave otomatis.</span>
                 </motion.p>
               )}
             </AnimatePresence>
@@ -340,7 +425,7 @@ export const TestimonialBoard: React.FC = () => {
                             {item.name}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[11px] font-medium text-[#184E32]/70">
+                        <p className="mt-0.5 truncate text-[11px] font-semibold text-[#184E32]/70">
                           {item.app} · {item.createdAt}
                         </p>
                       </div>
@@ -373,7 +458,7 @@ export const TestimonialBoard: React.FC = () => {
                       ))}
                     </div>
 
-                    <p className="mt-2 text-xs leading-relaxed text-[#184E32]/90 sm:text-sm">
+                    <p className="mt-2 text-xs leading-relaxed font-medium text-[#184E32]/90 sm:text-sm">
                       &ldquo;{item.quote}&rdquo;
                     </p>
                   </div>

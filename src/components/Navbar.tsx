@@ -11,8 +11,8 @@ interface NavbarProps {
 const NAV_LINKS = [
   { href: "#beranda", label: "Beranda" },
   { href: "#pricelist", label: "Pricelist" },
-  { href: "#kenapa-kami", label: "Kenapa Kami" },
-  { href: "#kontak", label: "Kontak" },
+  { href: "#order", label: "Web Order" },
+  { href: "#testi", label: "Testi" },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -28,9 +28,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 1: Brand Wordmark */}
         <a
           href="#beranda"
-          className="font-display text-lg font-extrabold tracking-tight text-[#184E32] whitespace-nowrap shrink-0 sm:text-xl"
+          className="font-display brand-glow-nav pr-1 text-base font-extrabold italic tracking-tight whitespace-nowrap shrink-0 sm:text-xl"
         >
-          Gama &amp; Abil
+          Lapak Gama &amp; Abil
         </a>
 
         {/* Zone 2: Clean Typography Nav Links (Desktop) */}

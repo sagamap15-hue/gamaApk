@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
   return (
     <footer
       id="kontak"
-      className="relative z-10 mt-12 border-t border-[#95D5B2]/50 bg-gradient-to-b from-[#FFE4EF]/60 to-[#B7E4C7]/35 pb-24 pt-12 sm:pb-24"
+      className="relative z-10 mt-12 border-t border-[#95D5B2]/50 bg-gradient-to-b from-[#FFE4EF]/60 to-[#B7E4C7]/35 pb-28 pt-12 sm:pb-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="glass-card relative overflow-hidden rounded-3xl border-2 border-[#95D5B2]/55 p-6 shadow-sm sm:p-8">

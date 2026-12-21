@@ -6,7 +6,7 @@ interface BrandIconProps {
 }
 
 /**
- * Ikon sederhana bergaya modern untuk masing-masing aplikasi premium.
+ * Ikon aplikasi premium yang dibuat mirip dengan logo aslinya.
  */
 export const BrandIcon: React.FC<BrandIconProps> = ({
   iconKey,
@@ -16,35 +16,35 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
     case "netflix":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#E50914" />
-          <path
-            d="M10 7h3.6l4.8 11.4V7H22v18h-3.5l-4.9-11.6V25H10V7z"
-            fill="#FFFFFF"
-          />
+          <rect width="32" height="32" rx="8" fill="#111111" />
+          <path d="M9.5 6.5h3.8v19H9.5z" fill="#B20710" />
+          <path d="M18.7 6.5h3.8v19h-3.8z" fill="#B20710" />
+          <path d="M9.5 6.5h3.9l9.1 19h-3.9z" fill="#E50914" />
         </svg>
       );
     case "spotify":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#1DB954" />
+          <rect width="32" height="32" rx="8" fill="#111111" />
+          <circle cx="16" cy="16" r="10.5" fill="#1ED760" />
           <path
-            d="M8.5 12.2c4.8-1.4 10.7-1.1 15 1.2"
-            stroke="#FFFFFF"
-            strokeWidth="2.3"
+            d="M10.4 13.1c4.2-1.1 8.4-.9 11.7.9"
+            stroke="#111111"
+            strokeWidth="2.1"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M9.8 16.5c4-1.1 8.8-.8 12.2 1"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M11 20.5c3-.7 6.5-.5 9.2.9"
-            stroke="#FFFFFF"
+            d="M11.3 16.7c3.4-.9 6.8-.7 9.6.8"
+            stroke="#111111"
             strokeWidth="1.8"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M12 20c2.6-.6 5.2-.4 7.5.7"
+            stroke="#111111"
+            strokeWidth="1.5"
             strokeLinecap="round"
             fill="none"
           />
@@ -53,31 +53,46 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
     case "youtube":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#FF0033" />
-          <path d="M13 11l9 5-9 5V11z" fill="#FFFFFF" />
+          <rect
+            width="32"
+            height="32"
+            rx="8"
+            fill="#FFFFFF"
+            stroke="#E5E7EB"
+            strokeWidth="1"
+          />
+          <rect x="4.5" y="8" width="23" height="16" rx="4.5" fill="#FF0000" />
+          <path d="M13.6 12.2l6.8 3.8-6.8 3.8v-7.6z" fill="#FFFFFF" />
         </svg>
       );
     case "disney":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#113CCF" />
+          <defs>
+            <linearGradient id="disneyRealGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#07192E" />
+              <stop offset="100%" stopColor="#12687A" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#disneyRealGrad)" />
           <path
-            d="M8.5 12.5c3.5-3.2 11.2-3.4 14.8.4"
-            stroke="#7DD3FC"
-            strokeWidth="1.8"
+            d="M7.5 14.2c4.2-4.8 12.8-5.2 16.8-.4"
+            stroke="#8AE8F5"
+            strokeWidth="1.4"
             strokeLinecap="round"
             fill="none"
           />
+          <circle cx="24.5" cy="14" r="1.2" fill="#8AE8F5" />
           <text
             x="16"
-            y="22"
+            y="22.2"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontSize="11"
-            fontWeight="800"
-            fontFamily="Poppins, sans-serif"
+            fontSize="7.4"
+            fontWeight="700"
+            fontFamily="Fraunces, Georgia, serif"
           >
-            D+
+            Disney+
           </text>
         </svg>
       );
@@ -85,34 +100,59 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
           <defs>
-            <linearGradient id="canvaGrad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="canvaRealGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#00C4CC" />
+              <stop offset="52%" stopColor="#4B6BFF" />
               <stop offset="100%" stopColor="#7D2AE8" />
             </linearGradient>
           </defs>
-          <rect width="32" height="32" rx="9" fill="url(#canvaGrad)" />
-          <path
-            d="M20.5 19.8c-1.1 1.4-2.8 2.2-4.7 2.2-3.3 0-5.8-2.6-5.8-6s2.5-6 5.8-6c1.8 0 3.4.7 4.5 2l-2 1.7c-.6-.7-1.5-1.1-2.5-1.1-1.8 0-3.1 1.5-3.1 3.4s1.3 3.4 3.1 3.4c1.1 0 2-.5 2.7-1.3l2 1.7z"
+          <rect width="32" height="32" rx="8" fill="url(#canvaRealGrad)" />
+          <text
+            x="16"
+            y="20"
+            textAnchor="middle"
             fill="#FFFFFF"
-          />
+            fontSize="8.8"
+            fontStyle="italic"
+            fontWeight="700"
+            fontFamily="Fraunces, Georgia, serif"
+          >
+            Canva
+          </text>
         </svg>
       );
     case "capcut":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#18181B" />
-          <path
-            d="M8.5 10.5L23.5 19v2.2L8.5 12.7v-2.2zm0 11L23.5 13v-2.2L8.5 19.3v2.2z"
+          <rect
+            width="32"
+            height="32"
+            rx="8"
             fill="#FFFFFF"
+            stroke="#E5E7EB"
+            strokeWidth="1"
           />
+          {/* Authentic CapCut bowtie scissors silhouette */}
+          <path
+            d="M7 9.5L25 19.5v2.4L7 11.9V9.5zm0 13L25 12.5v-2.4L7 20.1v2.4z"
+            fill="#111111"
+          />
+          <rect x="6.5" y="9" width="12.5" height="2.4" rx="1" fill="#111111" />
+          <rect x="6.5" y="20.6" width="12.5" height="2.4" rx="1" fill="#111111" />
         </svg>
       );
     case "applemusic":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#FA243C" />
+          <defs>
+            <linearGradient id="appleMusicGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FB5C74" />
+              <stop offset="100%" stopColor="#FA233B" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#appleMusicGrad)" />
           <path
-            d="M20.5 8.5v10.6a2.8 2.8 0 1 1-1.8-2.6V12l-6 1.4v7.1a2.8 2.8 0 1 1-1.8-2.6V10.6l9.6-2.1z"
+            d="M21.2 8.2L12.6 10v10.1a2.7 2.7 0 1 1-1.6-2.4V11c0-.7.5-1.3 1.2-1.5l8.8-1.9c.9-.2 1.7.5 1.7 1.4v9.8a2.7 2.7 0 1 1-1.5-2.4V8.2z"
             fill="#FFFFFF"
           />
         </svg>
@@ -120,48 +160,78 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
     case "viu":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#FBBF24" />
+          <rect width="32" height="32" rx="8" fill="#FBBF24" />
           <text
             x="16"
-            y="20"
+            y="20.2"
             textAnchor="middle"
-            fill="#1F2937"
+            fill="#111827"
             fontSize="11.5"
             fontWeight="800"
-            fontFamily="Poppins, sans-serif"
+            fontFamily="Quicksand, sans-serif"
           >
             viu
           </text>
+          <path d="M11 11.2h2.2l1.8 4.4" stroke="#FFFFFF" strokeWidth="1.2" opacity="0.6" strokeLinecap="round" fill="none" />
         </svg>
       );
     case "iqiyi":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#00BE06" />
-          <circle cx="16" cy="16" r="6" fill="none" stroke="#FFFFFF" strokeWidth="2.4" />
-          <path d="M18.5 18.5L22 22" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
+          <rect width="32" height="32" rx="8" fill="#00CC4C" />
+          <text
+            x="16"
+            y="20"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="9.8"
+            fontWeight="800"
+            fontFamily="Quicksand, sans-serif"
+            letterSpacing="-0.4"
+          >
+            iQIYI
+          </text>
         </svg>
       );
     case "amazon":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#00A8E1" />
+          <rect width="32" height="32" rx="8" fill="#00A8E1" />
           <text
             x="16"
-            y="18.5"
+            y="13.2"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontSize="12"
-            fontWeight="800"
-            fontFamily="Poppins, sans-serif"
+            fontSize="6.7"
+            fontWeight="700"
+            fontFamily="Quicksand, sans-serif"
           >
-            pv
+            prime
+          </text>
+          <text
+            x="16"
+            y="19.6"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="6.7"
+            fontWeight="700"
+            fontFamily="Quicksand, sans-serif"
+          >
+            video
           </text>
           <path
-            d="M8.5 22c4.2 3.2 10.8 3.2 15 0"
+            d="M8.5 22.8c4.4 3.2 10.6 3.2 15 0"
             stroke="#FFFFFF"
-            strokeWidth="2"
+            strokeWidth="1.8"
             strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M21.8 22.1l2 .6-.8 1.9"
+            stroke="#FFFFFF"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             fill="none"
           />
         </svg>
@@ -169,70 +239,101 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
     case "loklok":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#1E293B" />
-          <path
-            d="M10.5 9.5h3.5v10h6.5v3.2h-10V9.5z"
-            fill="#38BDF8"
-          />
-          <circle cx="21.5" cy="12" r="2.5" fill="#F472A6" />
+          <defs>
+            <linearGradient id="loklokRealGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#6D28D9" />
+              <stop offset="100%" stopColor="#C026D3" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="8" fill="url(#loklokRealGrad)" />
+          <text
+            x="16"
+            y="18.6"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="6.6"
+            fontWeight="800"
+            fontFamily="Quicksand, sans-serif"
+            letterSpacing="-0.2"
+          >
+            LOKLOK
+          </text>
         </svg>
       );
     case "dazzcam":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#27272A" />
-          <rect
-            x="6.5"
-            y="10.5"
-            width="19"
-            height="13"
-            rx="3.5"
-            fill="#F4F4F5"
-          />
-          <circle cx="16" cy="17" r="4.2" fill="#27272A" />
-          <circle cx="16" cy="17" r="1.9" fill="#F59E0B" />
-          <circle cx="21.5" cy="13.5" r="1.2" fill="#EF4444" />
+          <rect width="32" height="32" rx="8" fill="#18181B" />
+          <circle cx="16" cy="16" r="9.2" fill="#27272A" stroke="#F4F4F5" strokeWidth="1.4" />
+          <circle cx="16" cy="16" r="5.6" fill="#09090B" stroke="#A1A1AA" strokeWidth="1" />
+          <circle cx="16" cy="16" r="2.6" fill="#3F3F46" />
+          <circle cx="18" cy="13.8" r="1.1" fill="#FDE68A" opacity="0.85" />
         </svg>
       );
     case "getcontact":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#0EA5E9" />
-          <circle cx="16" cy="12.5" r="4" fill="#FFFFFF" />
-          <path
-            d="M9.5 23.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"
+          <rect
+            width="32"
+            height="32"
+            rx="8"
             fill="#FFFFFF"
+            stroke="#E5E7EB"
+            strokeWidth="1"
           />
-          <circle cx="22.5" cy="10.5" r="2.5" fill="#FDE047" />
+          <path
+            d="M11.6 9.2c-1.8 1.8-1.9 6.6 2 10.5s8.7 3.8 10.5 2l-2.3-2.5c-.7-.7-1.9-.7-2.6 0l-.8.8c-1.3-.7-2.9-2.3-3.6-3.6l.8-.8c.7-.7.7-1.9 0-2.6l-4-3.8z"
+            fill="#0284C7"
+          />
+          <path
+            d="M18 10.5c1.6.4 3 1.8 3.4 3.4"
+            stroke="#38BDF8"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            fill="none"
+          />
         </svg>
       );
     case "dramabox":
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0F172A" />
           <defs>
-            <linearGradient id="dramaboxGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#EC4899" />
-              <stop offset="100%" stopColor="#F97316" />
+            <linearGradient id="dramaboxPlayGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="55%" stopColor="#818CF8" />
+              <stop offset="100%" stopColor="#EC4899" />
             </linearGradient>
           </defs>
-          <rect width="32" height="32" rx="9" fill="url(#dramaboxGrad)" />
-          <rect x="7" y="9" width="18" height="14" rx="3.5" fill="none" stroke="#FFFFFF" strokeWidth="2" />
-          <path d="M14 12.5l6.5 3.5-6.5 3.5v-7z" fill="#FFFFFF" />
+          <path
+            d="M11.2 8.2L23.5 16l-12.3 7.8V8.2z"
+            fill="url(#dramaboxPlayGrad)"
+          />
+          <path d="M13.2 12.2l6.2 3.8-6.2 3.8v-7.6z" fill="#0F172A" />
         </svg>
       );
     case "chatgpt":
     default:
       return (
         <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#10A37F" />
-          <path
-            d="M16 8.5l2.1 3.6 4.1.6-2 3.7 1.4 3.9-4 .6L16 24.5l-1.6-3.6-4-.6 1.4-3.9-2-3.7 4.1-.6L16 8.5z"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
+          <rect
+            width="32"
+            height="32"
+            rx="8"
+            fill="#FFFFFF"
+            stroke="#E5E7EB"
+            strokeWidth="1"
           />
-          <circle cx="16" cy="16.3" r="2.2" fill="#FFFFFF" />
+          {/* Authentic OpenAI / ChatGPT knot style */}
+          <g fill="none" stroke="#111111" strokeWidth="1.65" strokeLinejoin="round">
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" />
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" transform="rotate(60 16 16)" />
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" transform="rotate(120 16 16)" />
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" transform="rotate(180 16 16)" />
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" transform="rotate(240 16 16)" />
+            <rect x="12.2" y="7.5" width="7.6" height="10.2" rx="3.8" transform="rotate(300 16 16)" />
+          </g>
+          <circle cx="16" cy="16" r="2.2" fill="#FFFFFF" />
         </svg>
       );
   }

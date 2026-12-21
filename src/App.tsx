@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Search,
@@ -12,6 +12,10 @@ import {
   Heart,
   Sparkles,
   X,
+  BookOpen,
+  ClipboardList,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   CATEGORIES,
@@ -31,6 +35,7 @@ import { ProductCard } from "./components/ProductCard";
 import { CartDrawer } from "./components/CartDrawer";
 import { Footer } from "./components/Footer";
 import { TestimonialBoard } from "./components/TestimonialBoard";
+import { WebOrderSection } from "./components/WebOrderSection";
 import { BrandIcon, CuteFlower, CuteRibbon, CuteStar, CuteStrawberry } from "./components/BrandIcons";
 
 const CART_STORAGE_KEY = "gama_abil_prems_cart_v1";
@@ -117,7 +122,27 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartShakeKey, setCartShakeKey] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const [activeBottomTab, setActiveBottomTab] = useState<"pricelist" | "order" | "testi">("pricelist");
+  const carouselRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  const scrollCarousel = (direction: "left" | "right") => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const distance = Math.max(el.clientWidth * 0.72, 260);
+    el.scrollBy({
+      left: direction === "left" ? -distance : distance,
+      behavior: "smooth",
+    });
+  };
+
+  const scrollToSection = (tab: "pricelist" | "order" | "testi") => {
+    setActiveBottomTab(tab);
+    const target = document.getElementById(tab);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   const markError = (key: string) => {
     setImgErrors((prev) => ({ ...prev, [key]: true }));
@@ -415,17 +440,50 @@ export default function App() {
               )}
             </div>
 
-            {/* Product Grid: 2 columns on mobile (390px), 3-4 on desktop */}
+            {/* Landscape Horizontal Swipeable Pricelist Carousel */}
             {filteredProducts.length > 0 ? (
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-                {filteredProducts.map((product, index) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    index={index}
-                    onAddToCart={handleAddToCart}
-                  />
-                ))}
+              <div className="relative mt-6">
+                <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                  <span className="text-xs font-bold text-[#184E32]/75">
+                    Geser ke samping buat lihat semua paket ({filteredProducts.length}) →
+                  </span>
+                  <div className="hidden items-center gap-2 sm:flex">
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel("left")}
+                      aria-label="Geser pricelist ke kiri"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#95D5B2] bg-white text-[#184E32] shadow-xs transition-colors hover:bg-[#E3F6EA] cursor-pointer"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollCarousel("right")}
+                      aria-label="Geser pricelist ke kanan"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#F4A6C8] bg-white text-[#184E32] shadow-xs transition-colors hover:bg-[#FCE7F1] cursor-pointer"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  ref={carouselRef}
+                  className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-2 pt-4 pb-5"
+                >
+                  {filteredProducts.map((product, index) => (
+                    <div
+                      key={product.id}
+                      className="w-[248px] shrink-0 snap-start sm:w-[272px]"
+                    >
+                      <ProductCard
+                        product={product}
+                        index={index}
+                        onAddToCart={handleAddToCart}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="glass-card mt-8 flex flex-col items-center justify-center rounded-3xl border-2 border-[#95D5B2]/50 p-8 text-center">
@@ -890,44 +948,103 @@ export default function App() {
           {/* Row 2: Interactive Testimonial Submission Form & Saved Reviews */}
           <TestimonialBoard />
         </section>
+
+        {/* 7. Dedicated Web Order Section */}
+        <WebOrderSection />
       </main>
 
       {/* Footer */}
       <Footer />
 
-      {/* Floating Bottom Cart Bar */}
-      <div className="pointer-events-none fixed right-0 bottom-3 left-0 z-40 flex justify-center px-3">
-        <motion.button
-          key={cartShakeKey}
-          type="button"
-          onClick={() => setIsCartOpen(true)}
-          initial={false}
-          animate={
-            cartShakeKey > 0 && !prefersReducedMotion
-              ? {
-                  x: [0, -6, 6, -4, 4, 0],
-                  scale: [1, 1.04, 1],
-                }
-              : { x: 0, scale: 1 }
-          }
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="pointer-events-auto flex min-h-[52px] w-full max-w-md items-center justify-between gap-3 rounded-3xl border border-white/60 bg-[#184E32]/95 px-4 py-2.5 text-white shadow-xl shadow-[#184E32]/25 backdrop-blur-md transition-colors hover:bg-[#123c26] cursor-pointer"
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-[#FF5C97] text-white">
-              <ShoppingBag className="h-4 w-4" />
-            </span>
-            <span className="truncate text-xs font-bold tabular-nums sm:text-sm">
-              Keranjang • {totalCount} item • {formatRupiah(totalPrice)}
-            </span>
-          </div>
+      {/* Compact Floating Cart Pill (shown above bottom bar when cart has items) */}
+      {totalCount > 0 && (
+        <div className="pointer-events-none fixed right-0 bottom-[74px] left-0 z-40 flex justify-center px-3">
+          <motion.button
+            key={cartShakeKey}
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            initial={{ opacity: 0, y: 12 }}
+            animate={
+              cartShakeKey > 0 && !prefersReducedMotion
+                ? {
+                    opacity: 1,
+                    y: 0,
+                    x: [0, -6, 6, -4, 4, 0],
+                    scale: [1, 1.04, 1],
+                  }
+                : { opacity: 1, y: 0, x: 0, scale: 1 }
+            }
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-auto flex min-h-[44px] w-full max-w-sm items-center justify-between gap-3 rounded-full border border-white/70 bg-[#184E32]/95 px-4 py-2 text-white shadow-lg shadow-[#184E32]/25 backdrop-blur-md transition-colors hover:bg-[#123c26] cursor-pointer"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F472A6] text-white">
+                <ShoppingBag className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate text-xs font-bold tabular-nums">
+                Keranjang • {totalCount} item • {formatRupiah(totalPrice)}
+              </span>
+            </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-2xl bg-white/15 px-3 py-1.5 text-xs font-bold text-[#FFE4EF]">
-            <span>Buka</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </span>
-        </motion.button>
-      </div>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#FCE7F1]">
+              <span>Buka</span>
+              <ArrowRight className="h-3 w-3" />
+            </span>
+          </motion.button>
+        </div>
+      )}
+
+      {/* Fixed 3-Tab Bottom Bar matching reference: Pricelist | Order | Testi */}
+      <nav
+        aria-label="Menu cepat bawah"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#F4A6C8]/50 bg-[#FFFDF8]/95 backdrop-blur-md shadow-[0_-6px_20px_-8px_rgba(24,78,50,0.12)]"
+      >
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-3 items-center px-2">
+          <button
+            type="button"
+            onClick={() => scrollToSection("pricelist")}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors cursor-pointer ${
+              activeBottomTab === "pricelist"
+                ? "text-[#C93B76]"
+                : "text-[#6E5460] hover:text-[#184E32]"
+            }`}
+          >
+            <BookOpen className="h-5 w-5" strokeWidth={activeBottomTab === "pricelist" ? 2.4 : 1.9} />
+            <span className="text-[11px] font-bold">Pricelist</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection("order")}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors cursor-pointer ${
+              activeBottomTab === "order"
+                ? "text-[#C93B76]"
+                : "text-[#6E5460] hover:text-[#184E32]"
+            }`}
+          >
+            <ClipboardList className="h-5 w-5" strokeWidth={activeBottomTab === "order" ? 2.4 : 1.9} />
+            <span className="text-[11px] font-bold">Order</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection("testi")}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors cursor-pointer ${
+              activeBottomTab === "testi"
+                ? "text-[#C93B76]"
+                : "text-[#6E5460] hover:text-[#184E32]"
+            }`}
+          >
+            <Heart
+              className={`h-5 w-5 ${
+                activeBottomTab === "testi" ? "fill-[#F472A6]/25" : ""
+              }`}
+              strokeWidth={activeBottomTab === "testi" ? 2.4 : 1.9}
+            />
+            <span className="text-[11px] font-bold">Testi</span>
+          </button>
+        </div>
+      </nav>
 
       {/* Cart Drawer / Modal */}
       <CartDrawer
